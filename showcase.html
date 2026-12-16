@@ -52,12 +52,12 @@ const info = {
     "Which part of the pick-and-place sequence failed?"
   ],
   "intro": [
-    "我按实际物体和入盒顺序核对了 20 轮。这里选了 4 轮和一组模型预测。",
-    "I scored 20 trials by object identity and order. These are four examples and a forecast comparison."
+    "成功标准是两件物体依次进入指定盒子。这里展示 20 轮中的代表案例、夹爪反馈和模型预测。",
+    "Success requires both objects in the correct boxes, in order. These clips show selected trials, gripper feedback and forecasts."
   ],
   "bound": [
-    "双相机以动作序号对齐，回放省略了段间等待。实机首轮耗时 154.34 秒。",
-    "Views follow action index. Pauses are omitted. Trial 1 took 154.34 s on hardware."
+    "两路相机按动作序号对齐，回放省略段间等待。控制端记录的首轮用时为 154.35 秒。",
+    "Frames follow the action index. Pauses are omitted. The client recorded 154.35 s for trial 1."
   ],
   "clips": [
     {
@@ -69,8 +69,8 @@ const info = {
         "Two objects in order"
       ],
       "desc": [
-        "我在固定视角追踪两次转移，在腕部视角核实每次松爪后盒中的物体。",
-        "I tracked both transfers in the fixed view and checked each object in the wrist view."
+        "全局视角显示两次搬运的路径，腕部视角能看到松爪后盒中的物体。",
+        "The fixed view shows both transfers. The wrist view shows the objects after release."
       ],
       "poster": "views"
     },
@@ -112,7 +112,7 @@ const info = {
       ],
       "desc": [
         "重抓后还剩 145 个动作间隔，等于成功组中位数。延长预算能否解决还要额外验证。",
-        "The final close left 145 intervals, the successful transfers’ median. I have not tested a longer budget."
+        "The final close left 145 intervals, the median for successful transfers. A longer budget remains untested."
       ],
       "poster": "end-states"
     },

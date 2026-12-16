@@ -2,25 +2,25 @@
 
 [中文](README.md) · [Engineering log](docs/engineering.md) · [Video index](docs/media.md) · [Training notes](docs/training.md) · [Upstream patch](patches/ur5-adaptation.patch)
 
-I taught a UR5 to place the red cylinder in the brown box, then the green cylinder in the black box. I collected **65 dual-camera demonstrations**, fine-tuned the released 5B-class model and evaluated it over **20 physical trials** on one rig. **13 trials completed both placements in order.**
+I collected **65 dual-camera demonstrations**, fine-tuned the released LingBot-VA model and tested it on a UR5. The task required placing the red cylinder in the brown box, then the green cylinder in the black box. **13 of 20 trials** completed both placements in order on the same rig.
 
 <p align="center">
   <a href="assets/media/trials.mp4"><img src="assets/media/ordered-sort.gif" width="840" alt="Trial 1, complete red and green placements viewed from the external and wrist cameras"></a>
 </p>
 
-*Trial 1. Left is the external camera, right is the wrist view. The preview samples action-indexed observations and omits planning pauses. The measured reset-to-stop interval was 154.34 seconds.*
+*Trial 1. The left camera covers the workspace, and the right camera is mounted on the wrist. The preview samples by action index and omits planning pauses. The client recorded 154.35 seconds from reset to stop.*
 
 [Four trials · 52 s](assets/media/trials.mp4) · [Synchronized gripper trace](assets/media/retry.mp4) · [Forecast and observation · 38 s](assets/media/prediction.mp4) · [Trial-level results](data/trials.csv)
 
-## Why I counted 13 successes from 14 releases
+## Scoring physical placement
 
-I matched 873 predicted chunks between the client and server. I then checked the object in the gripper and its final location in both views. The three trials below all reached the black box.
+The client and server logs contain **873 matched prediction chunks**. They document the commands and stop events. The two camera views establish which object reached each box.
 
 ![Trial 1 completed the task. Trial 10 deposited a yellow star. Trial 17 was still holding green.](assets/media/end-states.jpg)
 
-On trial 10 the controller reported `black_release`. The wrist view showed a yellow star in the box. The green cylinder was still on the table. On trial 17 the gripper reached the rim but never released. I tracked the stop event, object identity and placement separately.
+Trial 1 ended with the green cylinder in the black box. Trial 10 also triggered `black_release`, but the box contained the yellow star. Trial 17 ended with green still in the gripper. Of 14 recorded releases near the black box, 13 completed the task.
 
-| Physical outcome | Trials | What I observed |
+| Physical outcome | Trials | Evidence from logs and video |
 |---|---:|---|
 | Ordered placement | 13 | Includes one disturbance before the first grasp |
 | Budget reached | 3 | Trials 7, 15 and 17 recovered green and ended holding it |
@@ -29,7 +29,7 @@ On trial 10 the controller reported `black_release`. The wrist view showed a yel
 
 [All 20 trials](assets/overview.svg) · [Scoring and exclusions](docs/evaluation.md) · [Chunk timings](data/chunks.csv)
 
-## Where did the retry budget go?
+## Time spent recovering from an empty grasp
 
 <p align="center">
   <a href="assets/media/trials.mp4"><img src="assets/media/recovery.gif" width="840" alt="Trial 2. Green slips toward the brown box, then the gripper retrieves it and completes the task."></a>
@@ -37,39 +37,41 @@ On trial 10 the controller reported `black_release`. The wrist view showed a yel
 
 *Trial 2. The cylinder slipped toward the brown box. The gripper lifted empty, returned for a second attempt, then placed green in the black box.*
 
-Six trials lifted an empty gripper on the first attempt after the red placement. Four subsequently picked up green. Of those four, only trial 2 finished. I initially suspected the 64-chunk limit. To test that explanation I aligned the gripper log with the footage.
+Six trials lifted an empty gripper on the first attempt after placing red. Four subsequently picked up green. Only trial 2 finished the placement. The other three reached the 64-chunk limit.
 
 ![Trial 15. The gripper remained closed for 475 action intervals before 49 intervals of repositioning.](assets/media/empty-close.jpg)
 
-The repeated lifts on trial 15 looked like multiple attempts. I found one empty closure lasting **132.397 seconds**. Of the 524 action intervals before the next close, 475 passed before the gripper reopened. Trial 17 still had 145 intervals after recovery, exactly the median transfer length for successful runs. I would test earlier reopening and longer budgets separately.
+The arm rose and fell several times in trial 15. The gripper log records a single empty closure at index 444, a reopening at 919 and the next closure at 968. **Of 524 action intervals between closures, 475 elapsed before reopening** and 49 during repositioning.
+
+Trial 17 had 145 action intervals left after the final grasp, equal to the median transfer length in successful trials. Whether extra chunks would have helped remains untested.
 
 [Trial 15 with synchronized telemetry](assets/media/retry.mp4) · [Retry events](data/recovery.csv) · [Why successful demonstrations can contain retries](docs/engineering.md)
 
-## Four skipped slots changed the first target
+## First-target error and the order of padding
 
-During commissioning, one initial prediction landed 30.65 mm from the recorded home position. The controller rejected the first move. I kept the limit in place and traced four condition slots that the client skips. The dataset normalizes a raw zero, whereas the original inference path inserted zero after normalization. The other actions in the block could attend to those slots.
+During commissioning, the controller rejected a first target that measured 30.65 mm from the recorded home position in offline analysis. The training pipeline padded before normalization. Inference inserted zeros after normalization. The four skipped slots still participated in attention within the action block.
 
 ![Four condition slots, 12 action targets and the 12-point Euclidean error curves](assets/padding.svg)
 
-I held the checkpoint, video context and action noise fixed within each pair. Across five validation scenes and five seeds each, the mean first-target distance to the demonstration fell from **22.58 to 9.26 mm**. It improved in all 25 pairs. This is an offline comparison with five distinct scenes. I did not run a matched hardware A/B test.
+Five held-out scenes and five seeds per scene produced 25 pairs. Each pair shared the checkpoint, video context and action noise. Aligning the padding reduced the mean first-target distance to the demonstration from **22.58 to 9.26 mm**. All 25 pairs improved. The effect on physical success would require a controlled hardware comparison.
 
 [Action representation](adapter/actions.py) · [Scene means](data/padding.csv) · [Error by target](data/padding_curve.csv)
 
-### Did the demonstrations include recovery behavior?
+### Retries within successful demonstrations
 
-I wondered what a policy could learn about retries from successful demonstrations alone. I reviewed both cameras and found **six successful training episodes with a regrasp** among 60. All six corrections began near the table. Among complete retry events, the median time from an empty close to reopening was 30.5 action intervals in training and 154 during physical evaluation. This suggests a new data collection experiment. I have yet to test it.
+Six of the 60 training demonstrations contained a regrasp. All six corrections started near the table. Among complete retry events, the median interval from empty closure to reopening was 30.5 action steps in training (six events) and 154 on hardware (ten events).
 
 [Collection decisions and checks](docs/engineering.md) · [Two starting views](assets/media/views.jpg)
 
-## How I got from training to a physical trial
+## Training and deployment
 
 | Symptom | Change and verification |
 |---|---|
-| Training stalled at `Setting up datasets...` | I bypassed the per-rank initialization pool for a single dataset. The next run entered training. |
-| Long sequences exhausted memory after a short smoke test | I enabled FSDP2 CPU offload and gradient synchronization every microstep. After a new gradient-clipping error, I routed CPU collectives through Gloo and CUDA collectives through NCCL. The next run saved step 60. |
-| A local replay cycle took 0.981 s but the robot still paused | I timed 833 continuing 16-target chunks. Of the 4.290 s mean request interval, cache writeback took 2.028 s, including 0.706 s on the server. |
+| Training stalled at `Setting up datasets...` | Initializing a single dataset directly bypassed the extra process pool on each rank. The next run entered training. |
+| Long sequences exhausted memory | FSDP2 offload with per-microstep synchronization exposed a CPU collective failure during gradient clipping. Routing CPU collectives through Gloo and CUDA collectives through NCCL allowed training to reach checkpoint 60. |
+| Pauses persisted on hardware | Across 833 continuing 16-target chunks, the request cycle averaged 4.290 s. Cache writeback accounted for 2.028 s, including 0.706 s on the server. |
 
-I split complete demonstrations into 60 training and five validation episodes. I retained 300 full-parameter updates across stages. Restarts loaded weights and step counts and initialized fresh optimizer and scheduler state. At step 260, changing video guidance and denoising counts reduced the mean local prediction-plus-cache cycle from 1.833 to 0.981 seconds.
+The episode split reserved 60 demonstrations for training and five for validation. The 5B-class model received 300 full-parameter updates. Restarts restored weights and step counts with fresh optimizer and scheduler state. At checkpoint 260, changing the video guidance scale and denoising steps reduced the mean local prediction-plus-cache cycle from **1.833 to 0.981 seconds**.
 
 [Training guide](docs/training.md) · [18 replay settings](data/offline.csv) · [Engineering log](docs/engineering.md)
 
@@ -77,7 +79,7 @@ I split complete demonstrations into 60 training and five validation episodes. I
 
 [![Top row shows predictions. Bottom row shows observations paired by action index.](assets/media/prediction.jpg)](assets/media/prediction.mp4)
 
-I decoded the latent sequence continuously and matched trial 1's **574 submitted targets** to post-action observations. I recovered the last two pairs from the client recording and left out 14 unissued predictions. Each successive prediction used earlier camera feedback.
+Trial 1 produced 588 predictions across 37 chunks. Of these, **574 targets were submitted**. The server recorded the first 572 observation pairs and the client recording supplied the final two. The comparison omits the 14 unused targets. Each prediction chunk conditions on earlier observations.
 
 ## Reproduce the analysis
 
@@ -92,4 +94,4 @@ python -m unittest discover -s tests
 
 Open `outputs/report.html` to inspect individual chunk timings. Open [showcase.html](showcase.html) locally with the full repository to play the chaptered videos.
 
-I used the [upstream architecture, weights and training framework](https://github.com/Robbyant/lingbot-va). I worked on data collection, action alignment, training adaptation, integration and experimental analysis, with AI assistance for implementation and debugging. [Provenance](PROVENANCE.md) · [Paper](https://arxiv.org/abs/2601.21998)
+The [upstream project](https://github.com/Robbyant/lingbot-va) provides the architecture, initial weights and training framework. My work covered data collection, action alignment, training, integration and evaluation. [Contributions and sources](PROVENANCE.md) · [Paper](https://arxiv.org/abs/2601.21998)
