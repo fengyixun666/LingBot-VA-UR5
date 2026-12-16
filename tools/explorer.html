@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>UR5 · Trial explorer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f1;color:#102c30;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1110px;margin:auto;padding:26px clamp(16px,4vw,48px)}
+header{background:#102c30;color:#fff}header main{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}
+small,.dim{color:#476463}header small{color:#85e4c5;letter-spacing:2px;font-weight:750}
+h1,h2,p{margin:0}h1{font-size:clamp(25px,4vw,36px);line-height:1.25}h2{font-size:22px}
+.score{font-size:32px;font-weight:750;color:#85e4c5}.score span{display:block;font-size:14px;color:#e1eeea;font-weight:400}
+.heading,.flex{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+button,select{font:inherit;color:inherit;border:1px solid #a0b4b1;background:white;border-radius:5px;cursor:pointer;padding:6px 10px}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #458fc4;outline-offset:3px}
+#list{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+#list button{font-weight:700;font-size:15px;width:43px;height:40px;padding:0}
+button[data-hit=true]{color:#07584e;background:#def1eb;border-color:#b6d7cc}button[data-hit=false]{color:#853319;background:#fff0db;border-color:#dfb888}
+#list button[aria-current=true]{background:#112f30;color:white;border:2px solid #112f30}
+#list button:hover{box-shadow:0 0 0 2px #667f7c}section{padding:23px 0;border-bottom:1px solid #bccfca}
+.case{margin-top:22px;border-top:4px solid #176f62;background:white;padding:22px 24px 26px}
+.case h2{font-size:24px}.result{font-weight:750;color:#145c54}.result.miss{color:#953716}
+#detail{margin:12px 0 18px;max-width:80ch}
+#stages{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:14px 0 18px}
+#stages div{font-size:15px;font-weight:650;border-top:5px solid #91a5a0;color:#516363;padding:8px 0}
+#stages .yes{border-top-color:#00816c;color:#105348}
+.carry{font-weight:600}#timeline{display:flex;align-items:end;gap:2px;height:135px;margin:16px 0 5px;background:repeating-linear-gradient(0deg,#dde8e5 0,#dde8e5 1px,transparent 1px,transparent 25%)}
+#timeline button{flex:1 1 0;min-width:0;padding:0;border:0;border-radius:0;opacity:.91}#timeline button[aria-current=true]{outline:2px solid #092d30;outline-offset:1px;opacity:1}
+#timeline button:hover{opacity:.72}.two{display:grid;grid-template-columns:1fr 1fr;gap:28px}.row{padding-top:10px}
+.row b{font-size:27px;display:block}.swatch{display:inline-block;margin-right:6px;width:11px;height:11px;background:#087e70}
+.note{padding:15px;background:#e4eeea;margin-top:12px}#item{min-height:53px;font-weight:600}input{width:100%;accent-color:#116f66}
+@media(max-width:660px){.two{grid-template-columns:1fr}#stages{grid-template-columns:1fr 1fr}.case{padding:17px 13px}#list button{width:37px}.score{font-size:24px}}
+</style>
+<header><main><div><small>LINGBOT-VA　 /　 UR5</small><h1>From gripper events to task success</h1></div><div class="score" id="score"></div></main></header>
+<main>
+<div class="heading"><h2>20 ordered sorting trials</h2>
+<label>Filter <select id="mode"><option value="all">All trials</option><option value="fail">Incomplete</option><option value="ok">Completed</option><option value="retry">Retried empty grasp</option><option value="fp">Release false positive</option><option value="limit">Chunk limit</option></select></label></div>
+<div id="list" aria-label="Select a trial"></div>
+<div class="dim" id="summary"></div>
+<section class="case">
+<div class="heading"><h2 id="trial"></h2><span id="status" class="result"></span></div>
+<div id="stages"></div>
+<div class="carry" id="carry"></div><p id="detail"></p>
+<div class="flex"><span id="stats"></span><b id="wall"></b></div>
+</section>
+<section>
+<div class="heading"><h2>Time by chunk</h2><small id="scale"></small></div>
+<div id="timeline"></div>
+<div class="flex"><small><i class="swatch"></i>Inference round trip　 <i class="swatch" style="background:#d8873b"></i>KV round trip</small><small>Click a bar or move the slider</small></div>
+<input type="range" id="chunk" min="1" value="1" aria-label="Chunk">
+<div class="note" id="item" aria-live="polite"></div>
+<small>Stacked bars show request time only. A final chunk has no writeback. The full cycle also includes motion and capture.</small>
+</section>
+<section class="two">
+<div><h2>Scoring sensitivity</h2><div id="sensitivity"></div></div>
+<div><h2>What the stop flag missed</h2><p class="row">Both cameras were reviewed for the actual object. A yellow star reached the black box on trial 10. The green target remained on the table. A release signal alone would credit this trial.</p><p class="row dim">One rig, one instruction, one checkpoint. These are descriptive results from a small cohort.</p></div>
+</section>
+<p class="row dim">Local report · trial labels and per-chunk event durations · no robot connection</p>
+</main>
+<script id="data" type="application/json">{{TRIAL_DATA}}</script>
+<script>
+"use strict";
+const data = JSON.parse(document.getElementById("data").textContent);
+const el = id => document.getElementById(id);
+const node = (tag,text) => {const n=document.createElement(tag); n.textContent=text; return n};
+const cases = data.trials;
+const ok = t => t.stages===4;
+const retry = t => /E./.test(t.carry);
+const filters = {all:()=>true,fail:t=>!ok(t),ok,retry,fp:t=>t.stop==="black_release"&&!ok(t),limit:t=>t.stop==="chunk_limit"};
+const seconds = v => (v/1000).toFixed(2)+" s";
+const label={E:"Empty",R:"Red",G:"Green",Y:"Yellow star"};
+const cause={
+    control_deadline:"Execution cadence deadline. The green cylinder was still on the table.",
+    gripper_deadline:"Gripper deadline during transfer. The green cylinder was still held.",
+    state_check:"Controller state check stopped the run. The cause is unresolved."
+};
+const milestones=["Lift red","Red in brown","Lift green","Green in black"];
+let active=10, rows=[];
+function detail(t){
+    if(t.stop==="chunk_limit"){
+        return "The final confirmed grip left "+(t.writes-t.last_close)+" action intervals before the 64-chunk limit. Successful green transfers had a median of 145 intervals. Extra budget was not tested.";
+    }
+    if(t.stop in cause)return cause[t.stop];
+    if(!ok(t))return "False positive. The gripper opened near the black box, but carried a yellow star instead of the target.";
+    if(t.disturbed)return "A person moved objects before the first grasp. This trial remains in the main score.";
+    if(t.trial===2)return "The green cylinder slipped toward the brown box. A later grasp recovered it and completed the placement.";
+    return "Both objects reached their assigned boxes in the required order.";
+}
+function selectTrial(t){
+    active=t.trial;
+    for(const b of el("list").children)b.setAttribute("aria-current",String(Number(b.value)===active));
+    el("trial").textContent="Trial "+String(active).padStart(2,"0");
+    el("status").textContent=ok(t)?"Completed":"Incomplete";
+    el("status").classList.toggle("miss",!ok(t));
+    el("stages").replaceChildren(...milestones.map((m,i)=>{
+        const d=node("div",(i<t.stages?"✓  ":"–  ")+m);d.classList.toggle("yes",i<t.stages);return d;
+    }));
+    el("carry").textContent="At each stable close   ·   "+[...t.carry].map(c=>label[c]).join(" → ");
+    el("detail").textContent=detail(t);
+    el("stats").textContent=t.chunks+" chunks   /   "+t.writes+" targets sent   /   "+t.stop;
+    el("wall").textContent=seconds(t.wall_ms)+" wall time";
+    rows=data.chunks.filter(c=>c.trial===active).sort((a,b)=>a.chunk-b.chunk);
+    const max=Math.ceil(Math.max(...rows.map(c=>c.infer_ms+(c.kv_ms??0)))/1000);
+    el("scale").textContent="0 – "+max+" s";
+    el("timeline").replaceChildren(...rows.map((c,i)=>{
+        const b=node("button",""),total=c.infer_ms+(c.kv_ms??0),pct=100*c.infer_ms/total;
+        b.style.height=(total/(10*max))+"%";
+        b.style.background="linear-gradient(to top,#087e70 "+pct+"%,#d8873b "+pct+"%)";
+        b.title="Chunk "+c.chunk+" · "+seconds(total);
+        b.setAttribute("aria-label",b.title);b.onclick=()=>pickChunk(i+1);
+        return b;
+    }));
+    el("chunk").max=String(rows.length);
+    pickChunk(1);
+}
+function pickChunk(n){
+    el("chunk").value=n;
+    const c=rows[n-1];
+    for(const [index,b] of Array.from(el("timeline").children).entries())b.setAttribute("aria-current",String(index===n-1));
+    el("item").textContent="Chunk "+c.chunk+"   ·   "+c.writes+" targets   ·   Inference "+seconds(c.infer_ms)+"   ·   KV "+(c.kv_ms===null?"omitted":seconds(c.kv_ms))+"   ·   "+(c.cycle_ms===null?"Terminal chunk":"Full cycle "+seconds(c.cycle_ms));
+}
+function filter(){
+    const selection=cases.filter(filters[el("mode").value]);
+    const totals=selection.filter(ok).length;
+    el("list").replaceChildren(...selection.map(t=>{
+        const b=node("button",String(t.trial).padStart(2,"0"));b.dataset.hit=ok(t);b.value=t.trial;
+        b.title=ok(t)?"Completed":"Incomplete";b.onclick=()=>selectTrial(t);return b;
+    }));
+    el("summary").textContent=totals+" of "+selection.length+" selected trials completed. Colors reflect physical outcomes.";
+    selectTrial(selection.find(t=>t.trial===active)??selection[0]);
+}
+el("score").textContent=data.outcome.successes+" / "+cases.length;
+el("score").append(node("span","Physical completions"));
+for(const [head,n,d] of [["Physical outcomes",cases.filter(ok).length,cases.length],["Exclude the disturbance",cases.filter(t=>!t.disturbed&&ok(t)).length,cases.filter(t=>!t.disturbed).length],["Count all black-box releases",cases.filter(t=>t.stop==="black_release").length,cases.length]]){
+    const row=node("div",head);row.className="row flex";row.append(node("b",n+"/"+d));el("sensitivity").append(row);
+}
+el("mode").onchange=filter;el("chunk").oninput=e=>pickChunk(Number(e.target.value));filter();
+</script></html>
