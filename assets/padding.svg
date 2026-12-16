@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 510" width="1120" height="510" role="img" font-family="Arial, Liberation Sans, sans-serif" aria-labelledby="title description">
+  <title id="title">First-chunk padding and offline target error</title>
+  <desc id="description">Four conditions precede twelve scored targets. Across 25 paired replays, the first target's mean Euclidean error was 22.58 mm with normalized-space zero and 9.26 mm with the training transform of raw zero. A uses a dashed line with circles. B uses a solid line with squares.</desc>
+  <rect width="1120" height="510" fill="#102c30" />
+  <text x="42" y="42" fill="#85e4c5" font-size="17" font-weight="700" text-anchor="start">LINGBOT-VA   /   OFFLINE REPLAY</text>
+  <text x="1076" y="42" fill="#acc6c5" font-size="18" font-weight="700" text-anchor="end">5 scenes × 5 seeds   /   25 matched pairs</text>
+  <text x="40" y="91" fill="#f5faf4" font-size="34" font-weight="700" text-anchor="start">First-chunk padding</text>
+  <text x="545" y="88" fill="#f5faf4" font-size="23" font-weight="700" text-anchor="start">Target 1 error</text>
+  <text x="815" y="92" fill="#ffca6f" font-size="35" font-weight="700" text-anchor="end">22.58</text>
+  <line x1="837" y1="80" x2="880" y2="80" stroke="#acc6c5" stroke-width="3" />
+  <path d="M870 70 L880 80 L870 90" stroke="#acc6c5" stroke-width="3" fill="none" />
+  <text x="902" y="92" fill="#85e4c5" font-size="35" font-weight="700" text-anchor="start">9.26 mm</text>
+  <line x1="42" y1="115" x2="1076" y2="115" stroke="#446062" stroke-width="1" />
+  <line x1="513" y1="140" x2="513" y2="434" stroke="#446062" stroke-width="1" />
+  <text x="42" y="154" fill="#f5faf4" font-size="23" font-weight="700" text-anchor="start">First action block</text>
+  <text x="42" y="193" fill="#acc6c5" font-size="17" font-weight="700" text-anchor="start">4 conditions</text>
+  <text x="164" y="193" fill="#acc6c5" font-size="17" font-weight="700" text-anchor="start">12 scored targets</text>
+  <g id="conditions">
+    <rect x="42" y="205" width="24" height="35" rx="4" fill="#acc6c5" />
+    <text x="54" y="229" fill="#102c30" font-size="17" font-weight="700" text-anchor="middle">C</text>
+    <rect x="69" y="205" width="24" height="35" rx="4" fill="#acc6c5" />
+    <text x="81" y="229" fill="#102c30" font-size="17" font-weight="700" text-anchor="middle">C</text>
+    <rect x="96" y="205" width="24" height="35" rx="4" fill="#acc6c5" />
+    <text x="108" y="229" fill="#102c30" font-size="17" font-weight="700" text-anchor="middle">C</text>
+    <rect x="123" y="205" width="24" height="35" rx="4" fill="#acc6c5" />
+    <text x="135" y="229" fill="#102c30" font-size="17" font-weight="700" text-anchor="middle">C</text>
+  </g>
+  <g id="targets">
+    <rect x="164" y="205" width="24" height="35" rx="4" fill="#2a5053" />
+    <text x="176" y="229" fill="#f5faf4" font-size="17" font-weight="700" text-anchor="middle">1</text>
+    <rect x="191" y="205" width="24" height="35" rx="4" fill="#2a5053" />
+    <text x="203" y="229" fill="#f5faf4" font-size="17" font-weight="700" text-anchor="middle">2</text>
+    <rect x="218" y="205" width="24" height="35" rx="4" fill="#2a5053" />
+    <text x="230" y="229" fill="#f5faf4" font-size="17" font-weight="700" text-anchor="middle">3</text>
+    <rect x="245" y="205" width="24" height="35" rx="4" fill="#2a5053" />
+    <text x="257" y="229" fill="#f5faf4" font-size="17" font-weight="700" text-anchor="middle">4</text>
+    <rect x="272" y="205" width="24" height="35" rx="4" fill="#2a5053" />
+    <text x="284" y="229" fill="#f5faf4" font-size="17" font-weight="700" text-anchor="middle">5</text>
+    <rect x="299" y="205" width="24" height="35" rx="4" fill="#2a5053" />
+    <text x="311" y="229" fill="#f5faf4" font-size="17" font-weight="700" text-anchor="middle">6</text>
+    <rect x="326" y="205" width="24" height="35" rx="4" fill="#2a5053" />
+    <text x="338" y="229" fill="#f5faf4" font-size="17" font-weight="700" text-anchor="middle">7</text>
+    <rect x="353" y="205" width="24" height="35" rx="4" fill="#2a5053" />
+    <text x="365" y="229" fill="#f5faf4" font-size="17" font-weight="700" text-anchor="middle">8</text>
+    <rect x="380" y="205" width="24" height="35" rx="4" fill="#2a5053" />
+    <text x="392" y="229" fill="#f5faf4" font-size="17" font-weight="700" text-anchor="middle">9</text>
+    <rect x="407" y="205" width="24" height="35" rx="4" fill="#2a5053" />
+    <text x="419" y="229" fill="#f5faf4" font-size="17" font-weight="700" text-anchor="middle">10</text>
+    <rect x="434" y="205" width="24" height="35" rx="4" fill="#2a5053" />
+    <text x="446" y="229" fill="#f5faf4" font-size="17" font-weight="700" text-anchor="middle">11</text>
+    <rect x="461" y="205" width="24" height="35" rx="4" fill="#2a5053" />
+    <text x="473" y="229" fill="#f5faf4" font-size="17" font-weight="700" text-anchor="middle">12</text>
+  </g>
+  <text x="42" y="274" fill="#f5faf4" font-size="18" font-weight="400" text-anchor="start">The model can attend to all four conditions.</text>
+  <text x="42" y="301" fill="#f5faf4" font-size="18" font-weight="400" text-anchor="start">Only targets 1–12 enter the error curve.</text>
+  <line x1="42" y1="322" x2="484" y2="322" stroke="#446062" stroke-width="1" />
+  <text x="42" y="355" fill="#ffca6f" font-size="20" font-weight="700" text-anchor="start">A</text>
+  <text x="74" y="355" fill="#f5faf4" font-size="19" font-weight="700" text-anchor="start">Original model-space value</text>
+  <text x="483" y="355" fill="#ffca6f" font-size="21" font-weight="700" text-anchor="end">0</text>
+  <text x="42" y="395" fill="#85e4c5" font-size="20" font-weight="700" text-anchor="start">B</text>
+  <text x="74" y="395" fill="#f5faf4" font-size="19" font-weight="700" text-anchor="start">Training-aligned input</text>
+  <text x="483" y="395" fill="#85e4c5" font-size="21" font-weight="700" text-anchor="end">normalize(0)</text>
+  <text x="42" y="431" fill="#acc6c5" font-size="17" font-weight="400" text-anchor="start">B normalizes raw zero, then clips and masks.</text>
+  <text x="545" y="154" fill="#f5faf4" font-size="22" font-weight="700" text-anchor="start">Mean 3D distance to demonstration (mm)</text>
+  <line x1="581" y1="376.0" x2="982.5" y2="376.0" stroke="#acc6c5" stroke-width="1" />
+  <text x="566" y="382.0" fill="#acc6c5" font-size="17" font-weight="400" text-anchor="end">0</text>
+  <line x1="581" y1="328.0" x2="982.5" y2="328.0" stroke="#446062" stroke-width="1" />
+  <text x="566" y="334.0" fill="#acc6c5" font-size="17" font-weight="400" text-anchor="end">10</text>
+  <line x1="581" y1="280.0" x2="982.5" y2="280.0" stroke="#446062" stroke-width="1" />
+  <text x="566" y="286.0" fill="#acc6c5" font-size="17" font-weight="400" text-anchor="end">20</text>
+  <line x1="581" y1="232.0" x2="982.5" y2="232.0" stroke="#446062" stroke-width="1" />
+  <text x="566" y="238.0" fill="#acc6c5" font-size="17" font-weight="400" text-anchor="end">30</text>
+  <line x1="581" y1="184.0" x2="982.5" y2="184.0" stroke="#446062" stroke-width="1" />
+  <text x="566" y="190.0" fill="#acc6c5" font-size="17" font-weight="400" text-anchor="end">40</text>
+  <text x="581.0" y="402" fill="#f5faf4" font-size="17" font-weight="400" text-anchor="middle">1</text>
+  <text x="617.5" y="402" fill="#f5faf4" font-size="17" font-weight="400" text-anchor="middle">2</text>
+  <text x="654.0" y="402" fill="#f5faf4" font-size="17" font-weight="400" text-anchor="middle">3</text>
+  <text x="690.5" y="402" fill="#f5faf4" font-size="17" font-weight="400" text-anchor="middle">4</text>
+  <text x="727.0" y="402" fill="#f5faf4" font-size="17" font-weight="400" text-anchor="middle">5</text>
+  <text x="763.5" y="402" fill="#f5faf4" font-size="17" font-weight="400" text-anchor="middle">6</text>
+  <text x="800.0" y="402" fill="#f5faf4" font-size="17" font-weight="400" text-anchor="middle">7</text>
+  <text x="836.5" y="402" fill="#f5faf4" font-size="17" font-weight="400" text-anchor="middle">8</text>
+  <text x="873.0" y="402" fill="#f5faf4" font-size="17" font-weight="400" text-anchor="middle">9</text>
+  <text x="909.5" y="402" fill="#f5faf4" font-size="17" font-weight="400" text-anchor="middle">10</text>
+  <text x="946.0" y="402" fill="#f5faf4" font-size="17" font-weight="400" text-anchor="middle">11</text>
+  <text x="982.5" y="402" fill="#f5faf4" font-size="17" font-weight="400" text-anchor="middle">12</text>
+  <text x="781.75" y="431" fill="#acc6c5" font-size="17" font-weight="400" text-anchor="middle">Target index within first block</text>
+  <g id="curve-A">
+    <polyline points="581.0,267.621 617.5,265.631 654.0,263.679 690.5,261.251 727.0,249.818 763.5,247.003 800.0,236.176 836.5,230.371 873.0,218.030 909.5,210.418 946.0,199.085 982.5,195.512" fill="none" stroke="#ffca6f" stroke-width="3" stroke-linejoin="round" stroke-dasharray="8 5" />
+    <circle cx="581.0" cy="267.621" r="4.8" fill="#ffca6f" />
+    <circle cx="617.5" cy="265.631" r="4.8" fill="#ffca6f" />
+    <circle cx="654.0" cy="263.679" r="4.8" fill="#ffca6f" />
+    <circle cx="690.5" cy="261.251" r="4.8" fill="#ffca6f" />
+    <circle cx="727.0" cy="249.818" r="4.8" fill="#ffca6f" />
+    <circle cx="763.5" cy="247.003" r="4.8" fill="#ffca6f" />
+    <circle cx="800.0" cy="236.176" r="4.8" fill="#ffca6f" />
+    <circle cx="836.5" cy="230.371" r="4.8" fill="#ffca6f" />
+    <circle cx="873.0" cy="218.030" r="4.8" fill="#ffca6f" />
+    <circle cx="909.5" cy="210.418" r="4.8" fill="#ffca6f" />
+    <circle cx="946.0" cy="199.085" r="4.8" fill="#ffca6f" />
+    <circle cx="982.5" cy="195.512" r="4.8" fill="#ffca6f" />
+    <text x="1000" y="201.512" fill="#ffca6f" font-size="18" font-weight="700" text-anchor="start">A  37.60</text>
+  </g>
+  <g id="curve-B">
+    <polyline points="581.0,331.571 617.5,333.970 654.0,333.671 690.5,331.270 727.0,320.813 763.5,312.562 800.0,302.671 836.5,291.748 873.0,280.089 909.5,268.534 946.0,258.689 982.5,251.020" fill="none" stroke="#85e4c5" stroke-width="3" stroke-linejoin="round" stroke-dasharray="none" />
+    <rect x="576.5" y="327.071" width="9" height="9" rx="1" fill="#85e4c5" />
+    <rect x="613.0" y="329.470" width="9" height="9" rx="1" fill="#85e4c5" />
+    <rect x="649.5" y="329.171" width="9" height="9" rx="1" fill="#85e4c5" />
+    <rect x="686.0" y="326.770" width="9" height="9" rx="1" fill="#85e4c5" />
+    <rect x="722.5" y="316.313" width="9" height="9" rx="1" fill="#85e4c5" />
+    <rect x="759.0" y="308.062" width="9" height="9" rx="1" fill="#85e4c5" />
+    <rect x="795.5" y="298.171" width="9" height="9" rx="1" fill="#85e4c5" />
+    <rect x="832.0" y="287.248" width="9" height="9" rx="1" fill="#85e4c5" />
+    <rect x="868.5" y="275.589" width="9" height="9" rx="1" fill="#85e4c5" />
+    <rect x="905.0" y="264.034" width="9" height="9" rx="1" fill="#85e4c5" />
+    <rect x="941.5" y="254.189" width="9" height="9" rx="1" fill="#85e4c5" />
+    <rect x="978.0" y="246.520" width="9" height="9" rx="1" fill="#85e4c5" />
+    <text x="1000" y="257.02" fill="#85e4c5" font-size="18" font-weight="700" text-anchor="start">B  26.04</text>
+  </g>
+  <line x1="42" y1="456" x2="1076" y2="456" stroke="#446062" stroke-width="1" />
+  <text x="42" y="489" fill="#acc6c5" font-size="18" font-weight="400" text-anchor="start">Each pair shares video context and action noise. Each point averages Euclidean error across all pairs.</text>
+</svg>

@@ -1,16 +1,85 @@
-# LingBot-VA on a real UR5
+# LingBot-VA · 从双相机示教到 UR5 真机分拣
 
-[中文](README_CN.md) · [Training and action alignment](docs/training.md) · [Evaluation protocol](docs/evaluation.md) · [Upstream patch](patches/ur5-adaptation.patch) · [Credits](PROVENANCE.md)
+[English](README_EN.md)  ·  [工程复盘](docs/engineering.zh-CN.md)  ·  [真机录像](docs/media.md)  ·  [训练与适配](docs/training.md)  ·  [上游补丁](patches/ur5-adaptation.patch)
 
-A UR5 had to place the red cylinder in the brown box, then the green cylinder in the black box. **13 of 20 physical trials completed both placements.** On trial 10 the gripper opened over the correct box carrying the wrong object. That one discrepancy changed the measured result.
+我在 UR5 上做了一项连续分拣任务。机械臂要先将红柱放进棕盒，再将绿柱放进黑盒，桌面上另有两个干扰物。我采集了 **65 条双相机示教**，基于 LingBot-VA 做全参数微调，随后在固定台架上完成 **20 轮闭环评测，13 轮按序成功**。
 
-![Four milestones across 20 physical trials. Trial 10 carried a yellow star. Twenty red placements, 17 green lifts and 13 completed sequences.](assets/overview.svg)
+<p align="center">
+  <a href="assets/media/trials.mp4"><img src="assets/media/ordered-sort.gif" width="840" alt="第 1 轮完整顺序分拣。左侧全局相机，右侧腕部相机。点击查看四个代表案例。"></a>
+</p>
 
-This independent [LingBot-VA](https://github.com/Robbyant/lingbot-va) adaptation covers dual-camera demonstrations, full-parameter post-training, first-chunk alignment and outcome-based evaluation. The setup used a UR5 CB3, a Robotiq 2F-85 parallel gripper, one fixed RGB view and one wrist view.
+*第 1 轮。左侧是全局视角，右侧是腕部视角。动图按动作序号抽帧，省略段间等待。该轮从请求重置到停止完成实际用时 154.34 秒。*
 
-## Inspect a trial on your laptop
+[四轮实拍 · 52 秒](assets/media/trials.mp4)  ·  [夹爪曲线与实拍同步回放](assets/media/retry.mp4)  ·  [模型预测与相机对照 · 38 秒](assets/media/prediction.mp4)  ·  [逐轮数据](data/trials.csv)
 
-Use Python 3.10+ from the repository root. The following commands use the standard library only and run without hardware or model weights.
+## 我为什么只把 14 次松爪中的 13 次算作成功？
+
+我把控制端与服务端的 **873 段预测**逐段配对，再用全局画面看物体去了哪里，用腕部画面确认夹爪带走了什么。下面三轮都到了黑盒附近。
+
+![第 1 轮绿柱入盒，第 10 轮误放黄星，第 17 轮仍持绿柱。每列上方为全局、下方为腕部画面。](assets/media/end-states.jpg)
+
+**第 10 轮**触发了 `black_release`，黄星却在盒里，绿柱还留在桌上。**第 17 轮**已经把绿柱带到盒口，停止时仍未松开。我把程序终止原因、实际搬运的物体、最终是否入盒分别记录。
+
+| 现场结果 | 轮数 | 我核对的证据 |
+|---|---:|---|
+| 两次放置均完成 | 13 | 红柱先入棕盒，绿柱再入黑盒。含 1 轮人为扰动 |
+| 达到 64 段上限 | 3 | 第 7、15、17 轮重抓后仍持有绿柱 |
+| 执行中止 | 3 | 第 8、9、12 轮分别为节拍超时、夹爪超时、状态检查异常 |
+| 抓错目标 | 1 | 第 10 轮实际放入黄星 |
+
+[20 轮分阶段结果](assets/overview.svg) · [判分标准及排除条件](docs/evaluation.md) · [逐段计时](data/chunks.csv)
+
+## 夹滑以后，动作预算花在哪里？
+
+<p align="center">
+  <a href="assets/media/trials.mp4"><img src="assets/media/recovery.gif" width="840" alt="第 2 轮，绿柱滑到棕盒旁，夹爪空着抬起，随后重新定位、抓取并放入黑盒"></a>
+</p>
+
+*第 2 轮。绿柱滑向棕盒，机械臂先空爪抬起，后来重新抓到绿柱并完成放置。*
+
+红柱入盒后的第一次闭合，有 6 轮抬起时是空爪，其中 4 轮后来抓住绿柱，其中只有第 2 轮完成放置。我最初怀疑动作上限太低。把开合记录叠到录像上以后，**第 15 轮**让我先回去检查空抓后的动作。
+
+![第 15 轮同一次空爪闭合持续 475 个动作间隔，重定位用了 49 个间隔](assets/media/empty-close.jpg)
+
+机械臂多次升降，看起来像在反复试抓。实际上，夹爪从第 444 点一直闭到第 919 点。**524 个重试间隔里有 475 个花在重新张开之前**。第 17 轮重抓后还剩 145 个间隔，恰好等于成功组的转运中位数，也没能释放。下一步我会分别测量空抓后重新张开的时机和增加预算的收益。
+
+[第 15 轮 · 画面与夹爪指令、位置读数逐点同步](assets/media/retry.mp4) · [空抓恢复事件](data/recovery.csv) · [我如何区分重试、超时与实际完成](docs/engineering.zh-CN.md)
+
+## 四个不会执行的动作槽，为什么能让第一步偏移？
+
+联调时，首个预测目标距保存的起始位 **30.65 mm**，这次动作被拦下。我保留原来的限制，沿第一段的输入往回查。训练时先在原始动作空间补零，再归一化。推理端直接在归一化空间填零。执行端跳过前四个位置时，同一动作块的注意力已经读过这些值。
+
+![首段四个条件槽和十二个有效目标，修正前后逐点距离曲线](assets/padding.svg)
+
+我固定权重、视频缓存和动作噪声，对 5 条留出示教各取 5 个动作种子配对回放。对齐后，首个有效目标到示教点的平均欧氏距离从 **22.58 降至 9.26 mm**，25 对均下降。25 对来自 5 个场景。这个结果衡量第一步预测误差，无法直接推算整轮成功率的增幅。
+
+[动作处理实现](adapter/actions.py) · [逐场景结果](data/padding.csv) · [首段逐点均值](data/padding_curve.csv)
+
+### 我的示教里有没有重抓？
+
+采集时，我担心只保留成功示教会丢掉恢复动作。复查双路录像后，我在 60 条训练示教中找到了 **6 条包含重抓的成功轨迹**。这 6 条都在桌面附近开始纠正。对有完整空闭、重开、再闭合记录的事件，示教和真机从空闭到重开的中位间隔分别为 **30.5 和 154 个动作间隔**。这个差异给出了下一步采集方向，仍需要新实验检验。
+
+[采集时的两个判断与后续核验](docs/engineering.zh-CN.md) · [两路相机的起始视野](assets/media/views.jpg)
+
+## 从模型训练到实机延迟
+
+| 我遇到的问题 | 我的处理和验证 |
+|---|---|
+| 训练停在 `Setting up datasets...` | 单数据仓库直接初始化，去掉每个训练进程额外创建的进程池。后续运行进入训练循环 |
+| 短序列通过，长序列显存不足 | 启用 FSDP2 CPU 卸载并在累积的每个微步同步梯度。梯度裁剪又遇到 CPU 规约错误，我给 CPU 和 GPU 分配 Gloo 和 NCCL，随后成功保存第 60 步检查点 |
+| 离线预测加缓存更新降到 0.981 秒，实机仍然慢 | 我按相同的 833 个常规段拆解 4.290 秒的请求周期。仅 KV 写回往返就占 2.028 秒，其中服务端耗时 0.706 秒 |
+
+我按完整轨迹切分 60 条训练、5 条验证，微调 5B 级模型，完成 300 次更新。切换卡数时只恢复权重与步号，优化器及调度器重新初始化。使用第 260 步权重时，我调整了引导系数和去噪步数，离线周期从 1.833 降至 0.981 秒。完整过程见[训练适配记录](docs/training.md)、[18 组离线指标](data/offline.csv)和[六次排障复盘](docs/engineering.zh-CN.md)。
+
+## 预测与实拍怎样对齐？
+
+[![第 1 轮模型预测在上、执行后的相机画面在下，两排各有全局和腕部视角](assets/media/prediction.jpg)](assets/media/prediction.mp4)
+
+我把第 1 轮的每段预测按时间连续解码，按动作序号配对 **574 个已提交目标**的实拍画面。前 572 对来自服务端记录，最后两对由控制电脑录像补齐。剩余 14 个预测目标没有下发，未放进这段对照。每个新动作段都使用了之前的真实反馈。
+
+## 在普通电脑上复核
+
+仓库根目录下使用 Python 3.10 或以上版本。以下命令只依赖标准库，不启动模型或机器人。
 
 ```bash
 python -m ur5_eval
@@ -19,40 +88,6 @@ python -m adapter.actions
 python -m unittest discover -s tests
 ```
 
-Open **`outputs/report.html`** locally. Select a trial to inspect its four milestones, stable grasps, termination event and per-chunk timings. Try **10** for a false positive, **2** for a successful recovery and **17** for an unresolved placement. Export the audit with `python -m ur5_eval --json`.
+双击 `outputs/report.html` 逐轮查看时延与终止记录。下载完整仓库后，也可以直接打开 [showcase.html](showcase.html) 分段看录像。
 
-## One signal, two different outcomes
-
-The controller recorded 14 releases near the black box. Manual object-level review found 13 green cylinders and one yellow star. The audit keeps that false positive in the denominator. Trial 13 included an object disturbance before the first grasp. Excluding it gives **12/19**. The same rig, task and small cohort limit generalization.
-
-| Recorded outcome | Trials | Interpretation |
-|---|---|---|
-| Ordered placement | 13 | Both target objects reached their assigned boxes |
-| Chunk budget exhausted | 7, 15, 17 | The green cylinder was recovered but remained in the gripper |
-| Execution interrupted | 8, 9, 12 | Cadence deadline, gripper deadline and controller state check |
-| Wrong object | 10 | The stop flag indicated a release in the intended region |
-
-After placing red, **six** trials lifted an empty gripper on the next attempt. Four later picked up green. Only trial 2 finished. Trial 17 had 145 action intervals left after its final close, equal to the successful transfers' median. A longer budget remains an untested intervention.
-
-[Trial labels](data/trials.csv) · [Retry events](data/recovery.csv) · [873 chunk records](data/chunks.csv)
-
-## Four skipped slots changed the first prediction
-
-The training pipeline pads raw commands before quantile normalization. The initial service used zero in normalized space. Although execution skips those four slots, other actions in the same block can read their values.
-
-| Paired offline test | Original condition | Training-aligned condition |
-|---|---:|---:|
-| Mean first-target distance to demonstration | 22.58 mm | 9.26 mm |
-| First 12 targets, per-axis MAE | 15.58 mm | 7.83 mm |
-
-All **25 paired replays** reduced first-target distance. The experiment shared video context and action noise within each pair across **five held-out scenes**, with five seeds per scene. This measures an offline prediction error. Estimating its effect on task success would require a separate controlled physical comparison.
-
-[Scene summaries](data/padding.csv) · [Reference implementation](adapter/actions.py) · [Patch and setup](docs/training.md)
-
-## Training and timing
-
-- **65 demonstrations**, split by episode into 60 training and 5 validation sequences. The four commanded channels are XYZ and gripper. The 5B-class model was fine-tuned with FSDP2, including CPU offload and per-microstep gradient synchronization. Restarts preserved weights and step counts, with fresh optimizer state.
-- **18 offline settings** across checkpoint, history and sampling comparisons. At step 260, reducing video guidance and denoising steps changed the local prediction-plus-cache cycle from **1.833 s to 0.981 s**. Gripper-closure F1 changed from 84.09% to 87.92% on the same five episodes.
-- **4.290 s mean request cycle** over 833 continuing 16-target chunks on the physical system. Cache writeback alone averaged 2.028 s on that subset. Offline inference excludes robot execution and the remote transport path.
-
-The [training guide](docs/training.md) explains the 12/16 target layout, distributed training changes and how to apply the portable patch to the pinned upstream revision. The [audit protocol](docs/evaluation.md) defines all denominators and exclusions. The release omits private recordings, raw trajectories, weights and live motion code.
+我使用了 [LingBot-VA](https://github.com/Robbyant/lingbot-va) 发布的架构、权重与训练框架。我的工作包括双相机采集、动作表示与训练适配、真机集成和逐轮实验分析。实现与排障有 AI 辅助。[工作范围与来源](PROVENANCE.md) · [论文](https://arxiv.org/abs/2601.21998)

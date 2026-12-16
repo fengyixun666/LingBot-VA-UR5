@@ -10,7 +10,7 @@ python -m unittest discover -s tests
 
 Pass `--data-dir PATH` to check another copy of the same export. The schema, trial IDs, replay grid and chunk protocol are specific to this study. A malformed join, missing terminal record or inconsistent duration fails the command before it prints any statistics. The JSON contains fractions in [0, 1], while the terminal report displays percentages.
 
-The release supports recomputing the statistics and checking consistency between tables. The object labels come from a manual review of the physical outcomes and two camera views. Independent relabeling would require the original recordings. The release omits recordings, absolute timestamps, poses, operator details, machine identifiers and raw logs.
+The release supports recomputing the statistics and checking consistency between tables. The object labels come from a manual review of the physical outcomes and two camera views. I included [selected visual evidence](media.md). Independent relabeling of all 20 trials would require the full recordings. The source archive, absolute timestamps, poses, operator details, machine identifiers and raw logs remain excluded.
 
 ## What counts as a trial
 
@@ -90,6 +90,8 @@ Position MAE averages absolute coordinate errors across axes and valid points. C
 **First-chunk padding.** A uses zero in normalized space. B uses the training transform of raw zero, including clipping. In CPU FP32 replay at step 260, each pair shares its video cache and action noise. Five validation scenes use five action seeds each (42 through 46), with video seed 42. After skipping four padding slots, mean Euclidean distance from the first predicted target to the first demonstration target changed from 22.58 to 9.26 mm. Across the first 12 valid targets, per-axis MAE changed from 15.58 to 7.83 mm. B was lower in all 25 pairs for both metrics. The export contains per-scene means and win counts. It supports weighted aggregation, with five distinct scenes and no independent seed-level reconstruction. Physical trials used B only, so their success rate cannot establish an A/B deployment effect.
 
 ## Data dictionary
+
+[padding_curve.csv](../data/padding_curve.csv) contains the first 12 target positions in the chunk as ordinal indices and their mean 3D distances (mm) across 25 paired replays. These are the per-target means used by [the curve generator](../tools/padding_figure.py). This supplementary plot table is validated by its own tests. It is not needed by the five-table CLI audit.
 
 All IDs and indices start at one. Duration columns ending in `_ms` use milliseconds. Empty cells indicate structurally unavailable measurements. The loader checks exact headers, valid joins, timing containment and missingness.
 

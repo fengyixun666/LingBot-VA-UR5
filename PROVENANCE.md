@@ -2,7 +2,7 @@
 
 This repository documents an independent UR5 adaptation of [Robbyant/lingbot-va at 7c6ffa9](https://github.com/Robbyant/lingbot-va/tree/7c6ffa9bfc4b83582cafc860fab4c82cc7deeeeb). [Causal World Modeling for Robot Control](https://arxiv.org/abs/2601.21998) describes the upstream research. The authors of that project developed the base model and released its code and weights.
 
-The experiment covered dual-camera data collection, post-training, action representation, integration, timing and physical evaluation. The offline audit tools and browser report were built to make the results inspectable. Development and documentation used AI assistance. Trial-level correctness comes from manual review, including object identity. The compact exports retain counts, decisions and elapsed durations. They omit absolute time, calibration files, device identifiers, machine paths, raw trajectories and model weights.
+I collected demonstrations with two cameras, adapted the action representation, fine-tuned the model, integrated it with the physical system and analyzed timing and task outcomes. I prepared [short visual excerpts](docs/media.md) from these runs. The offline audit tools and browser report were built to make the results inspectable. I used AI tools to assist implementation, analysis and documentation. Trial-level correctness comes from manual review, including object identity. The compact exports retain counts, decisions and elapsed durations. They omit absolute time, calibration files, device identifiers, machine paths, raw trajectories and model weights.
 
 ## Upstream changes
 

@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; media-src 'self' file:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'">
+<title>LINGBOT-VA   /   UR5 · 实验回放</title>
+<style>
+:root{--bg:#102c30;--accent:#85e4c5;--soft:#c1d4da;--glass:#ffffff0a;--line:#ffffff29}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#fff;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1440px,97%);margin:auto;padding:24px clamp(12px,3vw,46px)}
+header,footer,.control{display:flex;align-items:center;gap:15px;justify-content:space-between;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding-bottom:15px}
+a{color:var(--accent);text-underline-offset:4px}a:hover{color:white}
+b{font-size:17px;color:var(--accent);letter-spacing:1.4px}
+small,footer,.meta{color:var(--soft);font-size:14px}
+h1{font-size:clamp(22px,2.4vw,34px);line-height:1.24;margin:24px 0 12px}
+h2{font-size:clamp(19px,1.7vw,24px);margin:5px 0 10px}
+article{display:grid;grid-template-columns:minmax(0,1fr) minmax(248px,29%);gap:clamp(15px,2.1vw,29px);margin:22px 0 20px}
+video{display:block;width:100%;height:auto;max-height:64vh;background:#091c22;border-radius:7px;object-fit:contain}
+button,select{font:inherit;border-radius:6px;background:var(--glass);color:inherit;border:1px solid var(--line);cursor:pointer}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+select,header button{padding:4px 10px;font-size:14px}option{color:#172b33}
+nav{display:grid;gap:8px}
+nav button{text-align:left;display:flex;flex-direction:column;gap:4px;padding:11px 16px}
+nav button span{font-size:13px;letter-spacing:.4px;color:var(--accent);font-weight:600}
+nav button strong{font-weight:560;line-height:1.4}
+button[aria-pressed=true]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+button[aria-pressed=true] span{color:inherit}button:hover{border-color:var(--accent)}
+.control{padding:13px 0 10px;border-bottom:1px solid var(--line);font-size:14px;color:var(--soft)}
+#caption{max-width:85ch}p{margin:0 0 12px}footer{border-top:1px solid var(--line);padding-top:13px}#notice{color:#ffe29c}
+@media(max-width:820px){article{grid-template-columns:1fr}video{max-height:55vh}nav{grid-template-columns:repeat(2,minmax(0,1fr))}nav button{padding:10px}nav button strong{font-size:14px}main{padding:15px 9px}.meta{font-size:13px}footer{font-size:12px}}
+</style>
+<main>
+<header><b>LINGBOT-VA   /   UR5</b><button id="lang" type="button">English</button></header>
+<h1 id="heading"></h1><p class="meta" id="intro"></p>
+<article><div>
+<video id="video" controls muted preload="metadata" playsinline></video>
+<div class="control"><span id="time"></span>
+<label><span id="rateLabel">回放速度</span> <select id="speed"><option>0.25</option><option>0.5</option><option selected>1</option><option>1.5</option><option>2</option></select> ×</label>
+<a id="file">MP4 ↗</a></div>
+<p id="notice" role="status"></p>
+<h2 id="chapter"></h2><p id="caption"></p></div>
+<aside><nav id="menu"></nav></aside></article>
+<footer><span id="bound"></span><a href="docs/media.md">Frame index ↗</a></footer>
+</main>
+<script>
+"use strict";
+const info = {
+  "heading": [
+    "从抓起到放对，哪一步出了问题？",
+    "Which part of the pick-and-place sequence failed?"
+  ],
+  "intro": [
+    "我按实际物体和入盒顺序核对了 20 轮。这里选了 4 轮和一组模型预测。",
+    "I scored 20 trials by object identity and order. These are four examples and a forecast comparison."
+  ],
+  "bound": [
+    "双相机以动作序号对齐，回放省略了段间等待。实机首轮耗时 154.34 秒。",
+    "Views follow action index. Pauses are omitted. Trial 1 took 154.34 s on hardware."
+  ],
+  "clips": [
+    {
+      "label": "01   /   00:00",
+      "file": "trials",
+      "t": 0,
+      "title": [
+        "红柱入棕盒，再把绿柱送入黑盒",
+        "Two objects in order"
+      ],
+      "desc": [
+        "我在固定视角追踪两次转移，在腕部视角核实每次松爪后盒中的物体。",
+        "I tracked both transfers in the fixed view and checked each object in the wrist view."
+      ],
+      "poster": "views"
+    },
+    {
+      "label": "02   /   00:20.17",
+      "file": "trials",
+      "t": 20.166666666666668,
+      "title": [
+        "夹滑后回到桌面重新抓取",
+        "Recovering after a slip"
+      ],
+      "desc": [
+        "绿柱滑向棕盒。夹爪空着抬起，再次接近、抓起，最终放进黑盒。",
+        "Green slips toward the brown box. After an empty lift the gripper returns and completes the placement."
+      ],
+      "poster": "views"
+    },
+    {
+      "label": "10   /   00:37.27",
+      "file": "trials",
+      "t": 37.266666666666666,
+      "title": [
+        "松爪信号对了，物体却错了",
+        "A release with the wrong object"
+      ],
+      "desc": [
+        "黑盒里的黄色星星解释了为什么 14 次松爪只能算 13 次成功。",
+        "The yellow star in the box explains the gap between 14 releases and 13 successes."
+      ],
+      "poster": "end-states"
+    },
+    {
+      "label": "17   /   00:44.07",
+      "file": "trials",
+      "t": 44.06666666666667,
+      "title": [
+        "停在黑盒上方的最后一帧",
+        "Still holding green at cutoff"
+      ],
+      "desc": [
+        "重抓后还剩 145 个动作间隔，等于成功组中位数。延长预算能否解决还要额外验证。",
+        "The final close left 145 intervals, the successful transfers’ median. I have not tested a longer budget."
+      ],
+      "poster": "end-states"
+    },
+    {
+      "label": "01   /   574 PAIRS",
+      "file": "prediction",
+      "t": 0,
+      "title": [
+        "模型预测与执行后实拍",
+        "Forecasts and observations"
+      ],
+      "desc": [
+        "上排为逐段生成的预测，下排为动作后的画面。左右分别为全局与腕部视角。每段都利用此前的真实反馈。",
+        "Predictions above and post-action samples below. Each chunk uses earlier observations. Left is the global view, right is the wrist."
+      ],
+      "poster": "prediction"
+    },
+    {
+      "label": "15   /   GRIPPER TRACE",
+      "file": "retry",
+      "t": 0,
+      "poster": "empty-close",
+      "title": [
+        "一次夹空，132 秒后重新张开",
+        "An empty grasp lasting 132 seconds"
+      ],
+      "desc": [
+        "蓝线是夹爪指令，黄线是位置反馈。白线跟随当前动作。时间以第 444 点为零，包含真实等待。",
+        "Blue is the command, yellow the position readback. The cursor follows the action index. Time is measured from index 444 and includes waits."
+      ]
+    }
+  ]
+};
+const $ = id => document.getElementById(id);
+const player=$("video"), clips=info.clips;
+let lang=0, current=0, source="", pending=null;
+function refresh(){
+ document.documentElement.lang = lang?"en":"zh-CN";
+ $("lang").textContent=lang?"中文":"English";
+ for (const key of ["heading","intro","bound"]) $(key).textContent=info[key][lang];
+ $("rateLabel").textContent=lang?"Speed":"回放速度";
+ $("menu").replaceChildren(...clips.map((c,i)=>{
+   const btn=document.createElement("button"),num=document.createElement("span"),txt=document.createElement("strong");
+   num.textContent=c.label;txt.textContent=c.title[lang];btn.append(num,txt);
+   btn.type="button";btn.onclick=()=>jump(i,true);return btn;
+ }));
+ highlight();
+}
+function highlight(){
+ const c=clips[current];
+ $("chapter").textContent=c.title[lang];$("caption").textContent=c.desc[lang];
+ $("time").textContent=c.label;
+ $("file").href="assets/media/"+c.file+".mp4";
+ Array.from($("menu").children).forEach((b,i)=>b.setAttribute("aria-pressed",String(i===current)));
+}
+function seek(){
+ if(!pending||!player.readyState)return;
+ const play=pending.play;player.currentTime=pending.t;pending=null;
+ player.playbackRate=Number($("speed").value);
+ if(play)player.play().catch(()=>{});
+}
+function jump(i,play){
+ current=i;const c=clips[i];highlight();
+ pending={t:c.t,play};$("notice").textContent="";
+ if(c.file!==source){
+   source=c.file;player.poster="assets/media/"+c.poster+".jpg";
+   player.src="assets/media/"+source+".mp4";player.load()
+ }
+ seek();
+}
+player.onloadedmetadata=seek;
+player.onseeked=()=>{player.playbackRate=Number($("speed").value)};
+player.ontimeupdate=()=>{
+ if(pending||player.seeking)return;
+ let index=current;
+ clips.forEach((c,i)=>{if(c.file===source && player.currentTime+0.001>=c.t)index=i});
+ if(index!==current){current=index;highlight()}
+};
+player.onerror=()=>{$("notice").textContent=lang?"Keep the assets folder beside this file, or open the MP4 directly.":"请保留同级 assets 文件夹，或用本地播放器打开 MP4。"};
+$("speed").onchange=e=>player.playbackRate=Number(e.target.value);
+$("lang").onclick=()=>{lang=1-lang;refresh()};
+refresh();jump(0,false);
+</script>
+</html>
