@@ -1,0 +1,303 @@
+diff --git a/wan_va/configs/__init__.py b/wan_va/configs/__init__.py
+index fe3791d..ba5442d 100644
+--- a/wan_va/configs/__init__.py
++++ b/wan_va/configs/__init__.py
+@@ -1,3 +1,4 @@
++# Modified for the UR5 adaptation. See docs/training.md in LingBot-VA-UR5.
+ # Copyright 2024-2025 The Robbyant Team Authors. All rights reserved.
+ from .va_franka_cfg import va_franka_cfg
+ from .va_robotwin_cfg import va_robotwin_cfg
+@@ -23,4 +24,13 @@ VA_CONFIGS = {
+     'libero': va_libero_cfg,
+     'libero_train': va_libero_train_cfg,
+     'libero_i2av': va_libero_i2va_cfg,
+-}
+\ No newline at end of file
++}
++
++# Modified for UR5. Other presets do not need the private dataset.
++import os as _os
++if _os.environ.get("UR5_ENABLE") == "1":
++    from .va_ur5_cfg import va_ur5_cfg
++    VA_CONFIGS["ur5"] = va_ur5_cfg
++    if _os.environ.get("UR5_DATASET_PATH"):
++        from .va_ur5_train_cfg import va_ur5_train_cfg
++        VA_CONFIGS["ur5_train"] = va_ur5_train_cfg
+diff --git a/wan_va/configs/va_ur5_cfg.py b/wan_va/configs/va_ur5_cfg.py
+new file mode 100644
+index 0000000..c609188
+--- /dev/null
++++ b/wan_va/configs/va_ur5_cfg.py
+@@ -0,0 +1,60 @@
++# Modified for the UR5 adaptation. See docs/training.md in LingBot-VA-UR5.
++# Copyright 2024-2025 The Robbyant Team Authors. All rights reserved.
++# UR5 CB3 + Robotiq 2F-85 + Dual Cameras (4K global + L515 wrist) configuration for LingBot-VA.
++import json
++import os
++from easydict import EasyDict
++
++from .shared_config import va_shared_cfg
++
++va_ur5_cfg = EasyDict(__name__='Config: VA ur5')
++va_ur5_cfg.update(va_shared_cfg)
++va_ur5_cfg.infer_mode = 'server'
++
++va_ur5_cfg.host = "127.0.0.1"
++va_ur5_cfg.wan22_pretrained_model_name_or_path = os.environ["UR5_MODEL_PATH"]
++
++va_ur5_cfg.attn_window = int(os.environ.get("UR5_ATTN_WINDOW", "30"))
++va_ur5_cfg.frame_chunk_size = 4
++va_ur5_cfg.env_type = 'none'
++
++# 4:3 aspect-ratio aligned with 640x480 capture (divisible by 16 -> latent 12x16 per cam, 12x32 concat)
++va_ur5_cfg.height = 192
++va_ur5_cfg.width = 256
++va_ur5_cfg.action_dim = 30
++va_ur5_cfg.action_per_frame = 4
++va_ur5_cfg.obs_cam_keys = [
++    'observation.images.cam_high',
++    'observation.images.cam_left_wrist',
++]
++
++va_ur5_cfg.guidance_scale = float(os.environ.get("UR5_GUIDANCE_SCALE", "5.0"))
++va_ur5_cfg.action_guidance_scale = float(os.environ.get("UR5_ACTION_GUIDANCE_SCALE", "1.0"))
++
++va_ur5_cfg.num_inference_steps = int(os.environ.get("UR5_VIDEO_STEPS", "5"))
++va_ur5_cfg.video_exec_step = int(os.environ.get("UR5_VIDEO_EXEC_STEP", "-1"))
++va_ur5_cfg.action_num_inference_steps = int(os.environ.get("UR5_ACTION_STEPS", "10"))
++
++va_ur5_cfg.snr_shift = 5.0
++va_ur5_cfg.action_snr_shift = 1.0
++
++# 4D Scheme A: [target_pose_x, target_pose_y, target_pose_z, grip_cmd] -> 30D slots [0, 1, 2, 28]
++va_ur5_cfg.used_action_channel_ids = [0, 1, 2, 28]
++inverse_used_action_channel_ids = [len(va_ur5_cfg.used_action_channel_ids)] * va_ur5_cfg.action_dim
++for i, j in enumerate(va_ur5_cfg.used_action_channel_ids):
++    inverse_used_action_channel_ids[j] = i
++va_ur5_cfg.inverse_used_action_channel_ids = inverse_used_action_channel_ids
++
++va_ur5_cfg.action_norm_method = 'quantiles'
++
++
++# Require the training split's statistics. Never substitute another setup.
++with open(os.environ["UR5_NORM_STAT_JSON"], encoding="utf-8") as fp:
++    va_ur5_cfg.norm_stat = json.load(fp)["norm_stat"]
++from math import isfinite
++_low, _high = (va_ur5_cfg.norm_stat[key] for key in ("q01", "q99"))
++if len(_low) != 30 or len(_high) != 30 or not all(map(isfinite, [*_low, *_high])):
++    raise ValueError("Expected two finite 30-channel arrays")
++if any(_high[i] <= _low[i] for i in va_ur5_cfg.used_action_channel_ids):
++    raise ValueError("Expected positive widths for active action channels")
++va_ur5_cfg.use_train_padding = True
+diff --git a/wan_va/configs/va_ur5_train_cfg.py b/wan_va/configs/va_ur5_train_cfg.py
+new file mode 100644
+index 0000000..9e6a705
+--- /dev/null
++++ b/wan_va/configs/va_ur5_train_cfg.py
+@@ -0,0 +1,29 @@
++# Modified for the UR5 adaptation. See docs/training.md in LingBot-VA-UR5.
++# Copyright 2024-2025 The Robbyant Team Authors. All rights reserved.
++import os
++from easydict import EasyDict
++from .va_ur5_cfg import va_ur5_cfg
++
++va_ur5_train_cfg = EasyDict(__name__='Config: VA ur5 train')
++va_ur5_train_cfg.update(va_ur5_cfg)
++
++va_ur5_train_cfg.dataset_path = os.environ["UR5_DATASET_PATH"]
++va_ur5_train_cfg.empty_emb_path = os.path.join(va_ur5_train_cfg.dataset_path, "empty_emb.pt")
++va_ur5_train_cfg.save_root = os.environ["UR5_SAVE_ROOT"]
++
++va_ur5_train_cfg.enable_wandb = False
++va_ur5_train_cfg.load_worker = 0
++va_ur5_train_cfg.save_interval = int(os.environ.get("UR5_SAVE_INTERVAL", "20"))
++va_ur5_train_cfg.gc_interval = 50
++va_ur5_train_cfg.cfg_prob = 0.1
++
++# Defaults for the first six-device segment.
++va_ur5_train_cfg.learning_rate = float(os.environ.get("UR5_LR", "1e-4"))
++va_ur5_train_cfg.beta1 = 0.9
++va_ur5_train_cfg.beta2 = 0.95
++va_ur5_train_cfg.weight_decay = 1e-1
++va_ur5_train_cfg.warmup_steps = 10
++va_ur5_train_cfg.batch_size = 1
++va_ur5_train_cfg.gradient_accumulation_steps = int(os.environ.get("UR5_GRAD_ACCUM", "4"))
++va_ur5_train_cfg.num_steps = int(os.environ.get("UR5_NUM_STEPS", "300"))
++va_ur5_train_cfg.resume_from = os.environ.get("UR5_RESUME_FROM", "")
+diff --git a/wan_va/dataset/lerobot_latent_dataset.py b/wan_va/dataset/lerobot_latent_dataset.py
+index b286087..06653e5 100644
+--- a/wan_va/dataset/lerobot_latent_dataset.py
++++ b/wan_va/dataset/lerobot_latent_dataset.py
+@@ -1,3 +1,4 @@
++# Modified for the UR5 adaptation. See docs/training.md in LingBot-VA-UR5.
+ # Copyright 2024-2025 The Robbyant Team Authors. All rights reserved.
+ from lerobot.datasets.lerobot_dataset import LeRobotDataset, LeRobotDatasetMetadata
+ from lerobot.datasets.utils import get_episode_data_index
+@@ -47,8 +48,11 @@ def construct_lerobot_multi_processor(config,
+     )
+     repo_list = recursive_find_file(config.dataset_path, 'info.json')
+     repo_list = [v.split('/meta/info.json')[0] for v in repo_list]
+-    with Pool(num_init_worker) as pool:
+-        datasets_out_lst = pool.map(construct_func, repo_list)
++    if len(repo_list) <= 1 or num_init_worker <= 1:
++        datasets_out_lst = [construct_func(r) for r in repo_list]
++    else:
++        with Pool(min(num_init_worker, len(repo_list))) as pool:
++            datasets_out_lst = pool.map(construct_func, repo_list)
+                 
+     return datasets_out_lst
+ 
+diff --git a/wan_va/distributed/fsdp.py b/wan_va/distributed/fsdp.py
+index 44d1763..5967362 100644
+--- a/wan_va/distributed/fsdp.py
++++ b/wan_va/distributed/fsdp.py
+@@ -1,8 +1,10 @@
++# Modified for the UR5 adaptation. See docs/training.md in LingBot-VA-UR5.
+ # Copyright 2024-2025 The Alibaba Wan Team Authors. All rights reserved.
+ import gc
+ 
++import os
+ import torch
+-from torch.distributed.fsdp import fully_shard, MixedPrecisionPolicy
++from torch.distributed.fsdp import fully_shard, MixedPrecisionPolicy, CPUOffloadPolicy
+ 
+ from torch.distributed.algorithms._checkpoint.checkpoint_wrapper import (
+     checkpoint_wrapper as ptd_checkpoint_wrapper,
+@@ -24,6 +26,8 @@ def shard_model(model,
+         cast_forward_inputs=False,
+     )
+     fsdp_config = {"mp_policy": mp_policy, "reshard_after_forward": True}
++    if os.environ.get("UR5_FSDP_CPU_OFFLOAD", "0") == "1":
++        fsdp_config["offload_policy"] = CPUOffloadPolicy()
+ 
+     for block in model.blocks:
+         fully_shard(block.attn1, **fsdp_config)
+diff --git a/wan_va/distributed/util.py b/wan_va/distributed/util.py
+index 8ad7c29..fad5384 100644
+--- a/wan_va/distributed/util.py
++++ b/wan_va/distributed/util.py
+@@ -1,3 +1,4 @@
++# Modified for the UR5 adaptation. See docs/training.md in LingBot-VA-UR5.
+ # Copyright 2024-2025 The Alibaba Wan Team Authors. All rights reserved.
+ import torch
+ import torch.distributed as dist
+@@ -23,8 +24,10 @@ def _configure_model(model, shard_fn, param_dtype, device, eval_mode=True):
+ 
+ def init_distributed(world_size, local_rank, rank):
+     # if world_size > 1:
++    import os
+     torch.cuda.set_device(local_rank)
+-    dist.init_process_group(backend="nccl",
++    backend = "cpu:gloo,cuda:nccl" if os.environ.get("UR5_FSDP_CPU_OFFLOAD", "0") == "1" else "nccl"
++    dist.init_process_group(backend=backend,
+                             init_method="env://",
+                             rank=rank,
+                             world_size=world_size)
+diff --git a/wan_va/modules/model.py b/wan_va/modules/model.py
+index 25b45e5..0c5da20 100644
+--- a/wan_va/modules/model.py
++++ b/wan_va/modules/model.py
+@@ -1,3 +1,4 @@
++# Modified for the UR5 adaptation. See docs/training.md in LingBot-VA-UR5.
+ # Copyright 2024-2025 The Robbyant Team Authors. All rights reserved.
+ import math
+ from copy import deepcopy
+@@ -28,8 +29,11 @@ from functools import partial
+ 
+ try:
+     from flash_attn_interface import flash_attn_func
+-except:
+-    from flash_attn import flash_attn_func
++except (ImportError, OSError):
++    try:
++        from flash_attn import flash_attn_func
++    except (ImportError, OSError):
++        flash_attn_func = None
+ 
+ __all__ = ['WanTransformer3DModel']
+ 
+@@ -302,6 +306,8 @@ class WanAttention(torch.nn.Module):
+         if attn_mode == 'torch':
+             self.attn_op = custom_sdpa
+         elif attn_mode == 'flashattn':
++            if flash_attn_func is None:
++                raise ImportError("Install FlashAttention or choose torch or flex attention")
+             self.attn_op = flash_attn_func
+         elif attn_mode == 'flex':
+             self.attn_op = FlexAttnFunc(cross_attention_dim_head is not None)
+diff --git a/wan_va/train.py b/wan_va/train.py
+index ea3a7d5..4be6d26 100644
+--- a/wan_va/train.py
++++ b/wan_va/train.py
+@@ -1,3 +1,4 @@
++# Modified for the UR5 adaptation. See docs/training.md in LingBot-VA-UR5.
+ # Copyright 2024-2025 The Robbyant Team Authors. All rights reserved.
+ import argparse
+ import os
+@@ -62,7 +63,7 @@ class Trainer:
+                 # name=os.path.basename(os.path.normpath(job_config.job.dump_folder))
+             )
+             logger.info("WandB logging enabled")
+-        self.step = 0
++        self.step = int(os.environ.get("UR5_START_STEP", "0"))
+         self.config = config
+         self.device = torch.device(f"cuda:{config.local_rank}")
+         self.dtype = config.param_dtype
+@@ -110,7 +111,7 @@ class Trainer:
+             betas=(config.beta1, config.beta2),
+             eps=1e-8,
+             weight_decay=config.weight_decay,
+-            fused=True,
++            fused=(os.environ.get("UR5_FSDP_CPU_OFFLOAD", "0") != "1"),
+             foreach=False,
+         )
+ 
+@@ -301,7 +302,7 @@ class Trainer:
+         
+         should_sync = (batch_idx + 1) % self.gradient_accumulation_steps == 0
+         
+-        if not should_sync:
++        if not should_sync and os.environ.get("UR5_FSDP_CPU_OFFLOAD", "0") != "1":
+             self.transformer.set_requires_gradient_sync(False)
+         else:
+             self.transformer.set_requires_gradient_sync(True)
+diff --git a/wan_va/wan_va_server.py b/wan_va/wan_va_server.py
+index 4c95ace..2539df6 100644
+--- a/wan_va/wan_va_server.py
++++ b/wan_va/wan_va_server.py
+@@ -419,6 +419,24 @@ class VA_Server:
+                                         dtype=torch.float32).reshape(-1, 1, 1)
+         self.action_norm_method = self.job_config.action_norm_method
+ 
++        # UR5 modification. The training dataset pads before normalization.
++        self.ur5_pad = None
++        if getattr(self.job_config, "use_train_padding", False):
++            ids = list(self.job_config.used_action_channel_ids)
++            if (ids != [0, 1, 2, 28] or self.job_config.action_dim != 30
++                    or self.action_per_frame != 4 or self.action_norm_method != "quantiles"):
++                raise ValueError("Unexpected UR5 channel layout")
++            low = torch.tensor(self.job_config.norm_stat["q01"], dtype=torch.float64)
++            high = torch.tensor(self.job_config.norm_stat["q99"], dtype=torch.float64)
++            if low.shape != (30,) or high.shape != (30,) or not (high[ids] > low[ids]).all():
++                raise ValueError("Invalid UR5 action quantiles")
++            pad = torch.zeros_like(low)
++            pad[ids] = (-2 * low[ids] / (high[ids] - low[ids] + 1e-6) - 1).clamp(-1.5, 1.5)
++            if not torch.isfinite(pad).all():
++                raise ValueError("Nonfinite UR5 condition")
++            self.ur5_pad = pad.float().view(1, 30, 1, 1, 1).expand(1, 30, 1, 4, 1)
++            self.ur5_pad = self.ur5_pad.contiguous().to(self.device, self.dtype)
++
+         ##### get prompt
+         if prompt is None:
+             self.prompt_embeds = self.negative_prompt_embeds = None
+@@ -531,6 +549,10 @@ class VA_Server:
+                     device=self.device,
+                     dtype=self.dtype) if frame_st_id == 0 else None
+ 
++                # The same tensor is restored after each scheduler step.
++                if action_cond is not None and self.ur5_pad is not None:
++                    action_cond.copy_(self.ur5_pad)
++
+                 input_dict = self._prepare_latent_input(
+                     None,
+                     actions,
