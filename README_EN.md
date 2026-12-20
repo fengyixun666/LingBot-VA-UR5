@@ -8,9 +8,9 @@ I collected **65 dual-camera demonstrations**, fine-tuned the released LingBot-V
 
 I recorded 30 chunks during the first hardware test. At 6.9 seconds the forecast shows a lift, but the real red cylinder stays on the table. Each lower panel holds the last camera observation of its chunk.
 
-[![Predicted lift above, observed miss below](assets/media/step60.jpg)](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/step60.mp4)
+[![Prediction above, observed end frame below](assets/media/step60.gif)](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/step60.mp4)
 
-[Watch predictions and observations · 26 s](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/step60.mp4) · [Run notes](docs/async.md)
+Accelerated excerpt from 3–12 s. [Watch predictions and observations · 26 s](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/step60.mp4) · [Run notes](docs/async.md)
 
 I suspected underfitting. Across five held-out demonstrations, gripper closure F1 was 85.75% while mean absolute position error across axes was 68.67 mm. A well-timed close can still miss the object. I evaluated position, gripper timing and latency separately when selecting a checkpoint.
 
@@ -45,12 +45,12 @@ Six of the 60 training demonstrations contained a regrasp. All six corrections s
 ## Synchronous evaluation · 20 trials
 
 <p align="center">
-  <a href="assets/media/trials.mp4"><img src="assets/media/ordered-sort.gif" width="840" alt="Trial 1, complete red and green placements viewed from the external and wrist cameras"></a>
+  <a href="https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/trials.mp4"><img src="assets/media/ordered-sort.gif" width="840" alt="Trial 1, complete red and green placements viewed from the external and wrist cameras"></a>
 </p>
 
 *Trial 1. The left camera covers the workspace, and the right camera is mounted on the wrist. The preview samples by action index and omits planning pauses. The client recorded 154.35 seconds from reset to stop.*
 
-[Four trials · 52 s](assets/media/trials.mp4) · [Synchronized gripper trace](assets/media/retry.mp4) · [Forecast and observation · 38 s](assets/media/prediction.mp4) · [Trial-level results](data/trials.csv)
+[Four trials · 52 s](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/trials.mp4) · [Synchronized gripper trace](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/retry.mp4) · [Forecast and observation · 38 s](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/prediction.mp4) · [Trial-level results](data/trials.csv)
 
 ## Scoring physical placement
 
@@ -72,24 +72,26 @@ Trial 1 ended with the green cylinder in the black box. Trial 10 also triggered 
 ## Time spent recovering from an empty grasp
 
 <p align="center">
-  <a href="assets/media/trials.mp4"><img src="assets/media/recovery.gif" width="840" alt="Trial 2. Green slips toward the brown box, then the gripper retrieves it and completes the task."></a>
+  <a href="https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/trials.mp4"><img src="assets/media/recovery.gif" width="840" alt="Trial 2. Green slips toward the brown box, then the gripper retrieves it and completes the task."></a>
 </p>
 
 *Trial 2. The cylinder slipped toward the brown box. The gripper lifted empty, returned for a second attempt, then placed green in the black box.*
 
 Six trials lifted an empty gripper on the first attempt after placing red. Four subsequently picked up green. Only trial 2 finished the placement. The other three reached the 64-chunk limit.
 
-![Trial 15. The gripper remained closed for 475 action intervals before 49 intervals of repositioning.](assets/media/empty-close.jpg)
+[![Accelerated retry and gripper trace](assets/media/retry.gif)](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/retry.mp4)
+
+[Four stills](assets/media/empty-close.jpg)
 
 The arm rose and fell several times in trial 15. The gripper log records a single empty closure at index 444, a reopening at 919 and the next closure at 968. **Of 524 action intervals between closures, 475 elapsed before reopening** and 49 during repositioning.
 
 Trial 17 had 145 action intervals left after the final grasp, equal to the median transfer length in successful trials. Whether extra chunks would have helped remains untested.
 
-[Trial 15 with synchronized telemetry](assets/media/retry.mp4) · [Retry events](data/recovery.csv) · [Why successful demonstrations can contain retries](docs/engineering.md)
+[Trial 15 with synchronized telemetry](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/retry.mp4) · [Retry events](data/recovery.csv) · [Why successful demonstrations can contain retries](docs/engineering.md)
 
 ## Comparing predicted frames with the cameras
 
-[![Top row shows predictions. Bottom row shows observations paired by action index.](assets/media/prediction.jpg)](assets/media/prediction.mp4)
+[![Top row shows predictions. Bottom row shows observations paired by action index.](assets/media/prediction.gif)](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/prediction.mp4)
 
 Trial 1 produced 588 predictions across 37 chunks. Of these, **574 targets were submitted**. The server recorded the first 572 observation pairs and the client recording supplied the final two. The comparison omits the 14 unused targets. Each prediction chunk conditions on earlier observations.
 

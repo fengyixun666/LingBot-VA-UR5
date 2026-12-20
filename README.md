@@ -8,9 +8,9 @@
 
 我在训练到第 60 步时用 UR5 做了首次联调，保存了 30 段预测、动作和实拍。看第 8 段末尾（约 6.9 秒），模型预测红柱随夹爪抬起，实拍里红柱还在桌上。下排每段固定显示段末实拍。
 
-[![上排预测红柱被提起，下排实拍红柱仍在桌面](assets/media/step60.jpg)](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/step60.mp4)
+[![上排模型预测，下排逐段显示末帧实拍](assets/media/step60.gif)](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/step60.mp4)
 
-[播放预测与实拍 · 26 秒](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/step60.mp4) · [早期联调记录](docs/async.md)
+动图截取第 3 至 12 秒并加速。 [播放预测与实拍 · 26 秒](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/step60.mp4) · [早期联调记录](docs/async.md)
 
 当时我怀疑早期权重欠拟合。回放 5 条留出示教时，夹爪闭合 F1 达到 85.75%，但末端目标逐轴平均误差仍有 68.67 mm。夹爪可以在正确的时间闭合，却在错误的位置抓空。因此后续选型同时检查位置、夹爪开合和推理耗时，最终按实物入盒判分。
 
@@ -45,12 +45,12 @@
 ## 同步闭环评测 · 20 轮
 
 <p align="center">
-  <a href="assets/media/trials.mp4"><img src="assets/media/ordered-sort.gif" width="840" alt="第 1 轮完整顺序分拣。左侧全局相机，右侧腕部相机。点击查看四个代表案例。"></a>
+  <a href="https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/trials.mp4"><img src="assets/media/ordered-sort.gif" width="840" alt="第 1 轮完整顺序分拣。左侧全局相机，右侧腕部相机。点击查看四个代表案例。"></a>
 </p>
 
 *第 1 轮。左侧为全局视角，右侧为腕部视角。动图按动作序号抽帧，省略段间等待。控制端记录的首轮用时为 154.35 秒。*
 
-[四轮实拍 · 52 秒](assets/media/trials.mp4)  ·  [夹爪曲线与实拍同步回放](assets/media/retry.mp4)  ·  [模型预测与相机对照 · 38 秒](assets/media/prediction.mp4)  ·  [逐轮数据](data/trials.csv)
+[四轮实拍 · 52 秒](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/trials.mp4)  ·  [夹爪曲线与实拍同步回放](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/retry.mp4)  ·  [模型预测与相机对照 · 38 秒](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/prediction.mp4)  ·  [逐轮数据](data/trials.csv)
 
 ## 真机评测按物体和放置顺序计分
 
@@ -72,24 +72,26 @@
 ## 夹空后，时间花在了哪里？
 
 <p align="center">
-  <a href="assets/media/trials.mp4"><img src="assets/media/recovery.gif" width="840" alt="第 2 轮，绿柱滑到棕盒旁，夹爪空着抬起，随后重新定位、抓取并放入黑盒"></a>
+  <a href="https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/trials.mp4"><img src="assets/media/recovery.gif" width="840" alt="第 2 轮，绿柱滑到棕盒旁，夹爪空着抬起，随后重新定位、抓取并放入黑盒"></a>
 </p>
 
 *第 2 轮。绿柱滑向棕盒，机械臂先空爪抬起，后来重新抓到绿柱并完成放置。*
 
 放好红柱后，6 轮在下一次抓取时空爪抬起。其中 4 轮随后抓到了绿柱，只有第 2 轮最终放入黑盒。其余 3 轮都在第 64 段结束。
 
-![第 15 轮同一次空爪闭合持续 475 个动作间隔，重定位用了 49 个间隔](assets/media/empty-close.jpg)
+[![第 15 轮重抓与夹爪曲线 · 加速回放](assets/media/retry.gif)](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/retry.mp4)
+
+[静态四帧对照](assets/media/empty-close.jpg)
 
 第 15 轮的录像里，机械臂在绿柱上方反复升降。夹爪记录显示，从第 444 点夹空到第 919 点重新张开，经过了 **475 个动作间隔**。重新定位到第 968 点再次闭合，只用了 **49 个间隔**。
 
 第 17 轮重抓后仍有 145 个动作间隔，恰好等于成功组从抓稳绿柱到放下的中位数。只看停止原因，还无法判断多给几段能否完成放置。
 
-[第 15 轮 · 画面与夹爪指令、位置读数逐点同步](assets/media/retry.mp4) · [空抓恢复事件](data/recovery.csv) · [重试与中止记录](docs/engineering.zh-CN.md)
+[第 15 轮 · 画面与夹爪指令、位置读数逐点同步](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/retry.mp4) · [空抓恢复事件](data/recovery.csv) · [重试与中止记录](docs/engineering.zh-CN.md)
 
 ## 预测与实拍怎样对齐？
 
-[![第 1 轮模型预测在上、执行后的相机画面在下，两排各有全局和腕部视角](assets/media/prediction.jpg)](assets/media/prediction.mp4)
+[![第 1 轮模型预测在上、执行后的相机画面在下，两排各有全局和腕部视角](assets/media/prediction.gif)](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/prediction.mp4)
 
 第 1 轮的 37 个动作块连续解码后共有 588 个预测位置，其中 **574 个目标已下发**。按动作序号配对实拍，前 572 对来自服务端记录，最后两对由控制端录像补齐。剩余 14 个预测目标未下发。每段预测都会用到此前的实拍反馈。
 

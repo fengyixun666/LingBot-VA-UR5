@@ -1,22 +1,26 @@
 # 真机录像与判分 / Field video index
 
+动图为抽帧预览，点击查看完整视频。 / Click each animated preview for the full video.
+
 [中文首页](../README.md) · [English](../README_EN.md) · [工程复盘](engineering.zh-CN.md) · [Local player](../showcase.html)
 
 轮次按控制端执行顺序编号。视频保留双相机画面和动作阶段标注，省略段间等待。实际用时见[控制端计时](../data/trials.csv)。
 
 ## 早期与后续实验 / Additional runs
 
-[Step 60 · 预测与段末实拍](../assets/media/step60.mp4) · [异步成功录像](../assets/media/async-fdm.mp4) · [时间线与评测条件](async.md)
+[Step 60 · 预测与段末实拍](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/step60.mp4) · [异步成功录像](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/async-fdm.mp4) · [时间线与评测条件](async.md)
 
-[![异步录像双相机画面](../assets/media/async-fdm.jpg)](../assets/media/async-fdm.mp4)
+[![早期预测与段末实拍](../assets/media/step60.gif)](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/step60.mp4)
+
+[![异步录像双相机画面](../assets/media/async-fdm.gif)](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/async-fdm.mp4)
 
 Step 60 uses a held observation below each independently decoded forecast. The async video preserves the 561 recorded camera pairs in order. Both sessions were separate from the 20 scored trials.
 
 ## 01　四次执行 / Four physical trials
 
-[![Three terminal observations](../assets/media/end-states.jpg)](../assets/media/trials.mp4)
+[![Trial 1, accelerated preview](../assets/media/ordered-sort.gif)](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/trials.mp4)
 
-[播放四段实机录像 / Open the 52-second reel](../assets/media/trials.mp4)
+[播放四段实机录像 / Open the 52-second reel](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/trials.mp4)
 
 | 片中起点 · Start | 轮次 · Trial | 原录像帧号 · Source frames | 画面记录 |
 |---|---|---|---|
@@ -29,9 +33,9 @@ The left panel shows the fixed camera, the right the wrist camera. Each excerpt 
 
 ## 02　逐段预测 / Rolling predictions
 
-[![Predicted and observed global and wrist views](../assets/media/prediction.jpg)](../assets/media/prediction.mp4)
+[![Predicted and observed global and wrist views](../assets/media/prediction.gif)](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/prediction.mp4)
 
-[第 1 轮逐点对照 / Play 574 paired observations](../assets/media/prediction.mp4)
+[第 1 轮逐点对照 / Play 574 paired observations](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/prediction.mp4)
 
 第 1 轮的 37 个动作块共 148 个潜帧。连续解码并去掉首个条件画面后，共得到 588 个预测位置。最后 14 个目标没有下发，因此对照视频只保留了 574 对画面。前 572 对来自服务端回传，最后 2 对由同轮控制端录像补齐。
 
@@ -39,7 +43,9 @@ Each chunk uses earlier observations as context. Predictions appear above the po
 
 ## 03　重试花在哪里 / Retry timing
 
-[第 15 轮 · 同步夹爪读数 / Watch the synchronized trace](../assets/media/retry.mp4)
+[![Trial 15, accelerated gripper trace](../assets/media/retry.gif)](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/retry.mp4)
+
+[第 15 轮 · 同步夹爪读数 / Watch the synchronized trace](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/retry.mp4)
 
 图中蓝线为夹爪指令，黄线为位置读数，白线跟随第 420 至 1,020 点的画面。计时从第 444 点开始，包含实际等待时间。
 
