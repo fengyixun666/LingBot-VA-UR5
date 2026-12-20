@@ -4,16 +4,43 @@
 
 I collected **65 dual-camera demonstrations**, fine-tuned the released LingBot-VA model and tested it on a UR5. The task required placing the red cylinder in the brown box, then the green cylinder in the black box. **13 of 20 synchronous trials** completed both placements in order on the same rig.
 
-## From a missed grasp at step 60 to asynchronous execution at step 260
+## Step 60 · The forecast lifted the cylinder, the gripper missed
 
-| Dec 14 · Early hardware trial | Dec 17 · Asynchronous follow-up |
-|:---|:---|
-| [![Predicted lift above, observed miss below](assets/media/step60.jpg)](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/step60.mp4) | [![Accelerated preview of the asynchronous trial](assets/media/async-fdm.gif)](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/async-fdm.mp4) |
-| [Watch predictions and observations · 26 s](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/step60.mp4) | [Watch both cameras at 15 fps · 37 s](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/async-fdm.mp4) |
+I recorded 30 chunks during the first hardware test. At 6.9 seconds the forecast shows a lift, but the real red cylinder stays on the table. Each lower panel holds the last camera observation of its chunk.
 
-**Step 60.** At about 6.9 s, the forecast shows the red cylinder moving with the gripper. The recorded scene shows it still on the table. The bottom row holds the last observation of each chunk. This motivated checking position error, gripper timing and actual object transfer separately. I compared ten checkpoints on five held-out demonstrations before deployment.
+[![Predicted lift above, observed miss below](assets/media/step60.jpg)](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/step60.mp4)
 
-**Asynchronous follow-up.** A collaborative experiment used the previous real observation and current actions to forecast the scene at the end of the chunk. Planning ran while the arm moved. In the completed run, 560 commands spanned **37.27 seconds** and all 35 transitions had the next chunk ready in time. The follow-up comprised one short test and three full-task attempts, with one completion and two stops. The **13/20** result belongs to the earlier synchronous evaluation. [Methods and timing](docs/async.md) · [113 transitions](data/async_transitions.csv)
+[Watch predictions and observations · 26 s](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/step60.mp4) · [Run notes](docs/async.md)
+
+I suspected underfitting. Across five held-out demonstrations, gripper closure F1 was 85.75% while mean absolute position error across axes was 68.67 mm. A well-timed close can still miss the object. I evaluated position, gripper timing and latency separately when selecting a checkpoint.
+
+## Training and deployment
+
+| Symptom | Change and verification |
+|---|---|
+| Training stalled at `Setting up datasets...` | Initializing a single dataset directly bypassed the extra process pool on each rank. The next run entered training. |
+| Long sequences exhausted memory | FSDP2 offload with per-microstep synchronization exposed a CPU collective failure during gradient clipping. Routing CPU collectives through Gloo and CUDA collectives through NCCL allowed training to reach checkpoint 60. |
+| Pauses persisted on hardware | Across 833 continuing 16-target chunks, the request cycle averaged 4.290 s. Cache writeback accounted for 2.028 s, including 0.706 s on the server. |
+
+The episode split reserved 60 demonstrations for training and five for validation. The 5B-class model received 300 full-parameter updates. Restarts restored weights and step counts with fresh optimizer and scheduler state. At checkpoint 260, changing the video guidance scale and denoising steps reduced the mean local prediction-plus-cache cycle from **1.833 to 0.981 seconds**.
+
+[Training guide](docs/training.md) · [18 replay settings](data/offline.csv) · [Engineering log](docs/engineering.md)
+
+## First-target error and the order of padding
+
+During commissioning, the controller rejected a first target that measured 30.65 mm from the recorded home position in offline analysis. The training pipeline padded before normalization. Inference inserted zeros after normalization. The four skipped slots still participated in attention within the action block.
+
+![Four condition slots, 12 action targets and the 12-point Euclidean error curves](assets/padding.svg)
+
+Five held-out scenes and five seeds per scene produced 25 pairs. Each pair shared the checkpoint, video context and action noise. Aligning the padding reduced the mean first-target distance to the demonstration from **22.58 to 9.26 mm**. All 25 pairs improved. The effect on physical success would require a controlled hardware comparison.
+
+[Action representation](adapter/actions.py) · [Scene means](data/padding.csv) · [Error by target](data/padding_curve.csv)
+
+### Retries within successful demonstrations
+
+Six of the 60 training demonstrations contained a regrasp. All six corrections started near the table. Among complete retry events, the median interval from empty closure to reopening was 30.5 action steps in training (six events) and 154 on hardware (ten events).
+
+[Collection decisions and checks](docs/engineering.md) · [Two starting views](assets/media/views.jpg)
 
 ## Synchronous evaluation · 20 trials
 
@@ -60,34 +87,6 @@ Trial 17 had 145 action intervals left after the final grasp, equal to the media
 
 [Trial 15 with synchronized telemetry](assets/media/retry.mp4) · [Retry events](data/recovery.csv) · [Why successful demonstrations can contain retries](docs/engineering.md)
 
-## First-target error and the order of padding
-
-During commissioning, the controller rejected a first target that measured 30.65 mm from the recorded home position in offline analysis. The training pipeline padded before normalization. Inference inserted zeros after normalization. The four skipped slots still participated in attention within the action block.
-
-![Four condition slots, 12 action targets and the 12-point Euclidean error curves](assets/padding.svg)
-
-Five held-out scenes and five seeds per scene produced 25 pairs. Each pair shared the checkpoint, video context and action noise. Aligning the padding reduced the mean first-target distance to the demonstration from **22.58 to 9.26 mm**. All 25 pairs improved. The effect on physical success would require a controlled hardware comparison.
-
-[Action representation](adapter/actions.py) · [Scene means](data/padding.csv) · [Error by target](data/padding_curve.csv)
-
-### Retries within successful demonstrations
-
-Six of the 60 training demonstrations contained a regrasp. All six corrections started near the table. Among complete retry events, the median interval from empty closure to reopening was 30.5 action steps in training (six events) and 154 on hardware (ten events).
-
-[Collection decisions and checks](docs/engineering.md) · [Two starting views](assets/media/views.jpg)
-
-## Training and deployment
-
-| Symptom | Change and verification |
-|---|---|
-| Training stalled at `Setting up datasets...` | Initializing a single dataset directly bypassed the extra process pool on each rank. The next run entered training. |
-| Long sequences exhausted memory | FSDP2 offload with per-microstep synchronization exposed a CPU collective failure during gradient clipping. Routing CPU collectives through Gloo and CUDA collectives through NCCL allowed training to reach checkpoint 60. |
-| Pauses persisted on hardware | Across 833 continuing 16-target chunks, the request cycle averaged 4.290 s. Cache writeback accounted for 2.028 s, including 0.706 s on the server. |
-
-The episode split reserved 60 demonstrations for training and five for validation. The 5B-class model received 300 full-parameter updates. Restarts restored weights and step counts with fresh optimizer and scheduler state. At checkpoint 260, changing the video guidance scale and denoising steps reduced the mean local prediction-plus-cache cycle from **1.833 to 0.981 seconds**.
-
-[Training guide](docs/training.md) · [18 replay settings](data/offline.csv) · [Engineering log](docs/engineering.md)
-
 ## Comparing predicted frames with the cameras
 
 [![Top row shows predictions. Bottom row shows observations paired by action index.](assets/media/prediction.jpg)](assets/media/prediction.mp4)
@@ -108,3 +107,15 @@ python -m unittest discover -s tests
 Open `outputs/report.html` to inspect individual chunk timings. Open [showcase.html](showcase.html) locally with the full repository to play the chaptered videos.
 
 The [upstream project](https://github.com/Robbyant/lingbot-va) provides the architecture, initial weights and training framework. My work covered data collection, action alignment, training, integration and evaluation. [Contributions and sources](PROVENANCE.md) · [Paper](https://arxiv.org/abs/2601.21998)
+
+## Asynchronous inference · Planning the next chunk during motion
+
+On December 15, consecutive commands across chunk boundaries were 3.237 s apart on average. On December 17, I kept the step-260 weights and moved planning into execution. The forward dynamics prediction uses the latest camera feedback and current actions to estimate the scene at the end of the active chunk. That estimate conditions the next plan until fresh observations arrive.
+
+[![Accelerated preview of the asynchronous trial](assets/media/async-fdm.gif)](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/async-fdm.mp4)
+
+[Watch both cameras · 37 s at 15 fps](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/async-fdm.mp4) · [Methods and timing](docs/async.md) · [113 transitions](data/async_transitions.csv)
+
+The completed run spanned **37.27 s** from the first to the last of 560 commands. At all 35 transitions the next chunk arrived at least **118.6 ms** early. The full video preserves all 561 camera pairs.
+
+One short test and three full-task attempts yielded **113 transitions** averaging **66.5 ms** between commands across boundaries. One attempt completed both placements. The other two stopped after a gamepad disconnect and contact with the box rim. The earlier **13/20** score covers the synchronous evaluation only.

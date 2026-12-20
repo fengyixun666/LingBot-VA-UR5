@@ -14,4 +14,4 @@ The published tools operate offline. Connecting hardware requires an independent
 
 ## Follow-up recordings
 
-The step-60 composite comes from the December 14 hardware session. Its added labels distinguish predictions from recorded observations. The December 17 asynchronous implementation and hardware runs were a collaborative follow-up. The published MP4 covers the completed run, and the timing export covers all four runs. The original 20-trial evaluation used synchronous control. See [recording and timing methods](docs/async.md).
+The step-60 composite comes from the December 14 hardware session. Its added labels distinguish predictions from recorded observations. On December 17, I tested asynchronous planning and execution on the same UR5. The published MP4 covers the completed run, and the timing export covers all four runs. The original 20-trial evaluation used synchronous control. See [recording and timing methods](docs/async.md).
