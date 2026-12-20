@@ -52,12 +52,12 @@ const info = {
     "Which part of the pick-and-place sequence failed?"
   ],
   "intro": [
-    "成功标准是两件物体依次进入指定盒子。这里展示 20 轮中的代表案例、夹爪反馈和模型预测。",
-    "Success requires both objects in the correct boxes, in order. These clips show selected trials, gripper feedback and forecasts."
+    "按时间查看早期联调、20 轮同步评测和后续异步实验。",
+    "Early hardware testing, the 20-trial synchronous evaluation and the asynchronous follow-up."
   ],
   "bound": [
-    "两路相机按动作序号对齐，回放省略段间等待。控制端记录的首轮用时为 154.35 秒。",
-    "Frames follow the action index. Pauses are omitted. The client recorded 154.35 s for trial 1."
+    "同步回放按动作序号省略等待。异步录像保留 15 fps。",
+    "Synchronous clips omit waits. The asynchronous clip plays at 15 fps."
   ],
   "clips": [
     {
@@ -142,6 +142,34 @@ const info = {
       "desc": [
         "蓝线是夹爪指令，黄线是位置反馈。白线跟随当前动作。时间以第 444 点为零，包含真实等待。",
         "Blue is the command, yellow the position readback. The cursor follows the action index. Time is measured from index 444 and includes waits."
+      ]
+    },
+    {
+      "label": "STEP 60   /   00:00",
+      "file": "step60",
+      "t": 0,
+      "poster": "step60",
+      "title": [
+        "模型预测抓起，实拍红柱仍在桌面",
+        "Predicted lift, observed miss"
+      ],
+      "desc": [
+        "约 6.9 秒看第 8 段。上排是预测，下排每段固定显示最后一张回传画面。",
+        "At 6.9 s, compare the forecast above with the last observation of chunk 8 below."
+      ]
+    },
+    {
+      "label": "ASYNC   /   00:00",
+      "file": "async-fdm",
+      "t": 0,
+      "poster": "async-fdm",
+      "title": [
+        "异步执行，连续完成两次放置",
+        "Asynchronous execution on the UR5"
+      ],
+      "desc": [
+        "后续实验第 4 次运行。两路实拍共 561 帧，35 次换段的下一段均提前就绪。",
+        "Run 4 of the follow-up. Both cameras cover 561 frames. The next chunk was ready at all 35 transitions."
       ]
     }
   ]

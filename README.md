@@ -2,7 +2,22 @@
 
 [English](README_EN.md)  ·  [工程复盘](docs/engineering.zh-CN.md)  ·  [真机录像](docs/media.md)  ·  [训练与适配](docs/training.md)  ·  [上游补丁](patches/ur5-adaptation.patch)
 
-我用手柄采集了 **65 条双相机示教**，对 LingBot-VA 做全参数微调，并在 UR5 上测试了双物体顺序分拣。任务要求先把红柱放进棕盒，再把绿柱放进黑盒。固定台架和指令下，**20 轮中有 13 轮按序完成**。
+我用手柄采集了 **65 条双相机示教**，对 LingBot-VA 做全参数微调，并在 UR5 上测试了双物体顺序分拣。任务要求先把红柱放进棕盒，再把绿柱放进黑盒。固定台架和指令的同步评测中，**20 轮中有 13 轮按序完成**。
+
+## 从第 60 步的抓空，到第 260 步的异步执行
+
+| 12 月 14 日 · 早期联调 | 12 月 17 日 · 异步真机 |
+|:---|:---|
+| [![第 8 段，上排预测红柱被提起，下排实拍红柱仍在桌面](assets/media/step60.jpg)](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/step60.mp4) | [![异步双相机实拍，加速预览](assets/media/async-fdm.gif)](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/async-fdm.mp4) |
+| [播放预测与实拍 · 26 秒](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/step60.mp4) | [播放双相机原速录像 · 37 秒](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/async-fdm.mp4) |
+
+**为什么模型画出了抓起，实际却抓空了？** 第 60 步首次联调时保存了 30 段预测和回传画面。看左侧录像约第 6.9 秒，预测里红柱跟着夹爪抬起，实拍里红柱仍在桌上。下排逐段显示段末实拍。这个偏差促使我分开检查末端位置、夹爪开合和实际搬运结果。后续用 5 条留出示教比较 10 个检查点，再结合推理耗时选择上机配置。
+
+**怎样让机械臂连续执行？** 后续协作实验保留 step 260 权重，在机械臂执行当前段时，用上一段实拍和当前指令预测动作结束时的画面，再提前计算下一段。右侧动图加速展示，完整录像保留 15 fps。成功这次下发 560 个目标，首末指令相隔 **37.27 秒**，35 次换段都及时收到下一段动作。
+
+异步组包括 1 次短测、3 次完整任务尝试，其中 1 次完成、2 次中止。下方 **13/20** 来自 12 月 15 日的同步评测。[早期诊断、异步时序与两次中止](docs/async.md) · [113 次换段数据](data/async_transitions.csv)
+
+## 同步闭环评测 · 20 轮
 
 <p align="center">
   <a href="assets/media/trials.mp4"><img src="assets/media/ordered-sort.gif" width="840" alt="第 1 轮完整顺序分拣。左侧全局相机，右侧腕部相机。点击查看四个代表案例。"></a>

@@ -2,7 +2,20 @@
 
 [中文](README.md) · [Engineering log](docs/engineering.md) · [Video index](docs/media.md) · [Training notes](docs/training.md) · [Upstream patch](patches/ur5-adaptation.patch)
 
-I collected **65 dual-camera demonstrations**, fine-tuned the released LingBot-VA model and tested it on a UR5. The task required placing the red cylinder in the brown box, then the green cylinder in the black box. **13 of 20 trials** completed both placements in order on the same rig.
+I collected **65 dual-camera demonstrations**, fine-tuned the released LingBot-VA model and tested it on a UR5. The task required placing the red cylinder in the brown box, then the green cylinder in the black box. **13 of 20 synchronous trials** completed both placements in order on the same rig.
+
+## From a missed grasp at step 60 to asynchronous execution at step 260
+
+| Dec 14 · Early hardware trial | Dec 17 · Asynchronous follow-up |
+|:---|:---|
+| [![Predicted lift above, observed miss below](assets/media/step60.jpg)](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/step60.mp4) | [![Accelerated preview of the asynchronous trial](assets/media/async-fdm.gif)](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/async-fdm.mp4) |
+| [Watch predictions and observations · 26 s](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/step60.mp4) | [Watch both cameras at 15 fps · 37 s](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/async-fdm.mp4) |
+
+**Step 60.** At about 6.9 s, the forecast shows the red cylinder moving with the gripper. The recorded scene shows it still on the table. The bottom row holds the last observation of each chunk. This motivated checking position error, gripper timing and actual object transfer separately. I compared ten checkpoints on five held-out demonstrations before deployment.
+
+**Asynchronous follow-up.** A collaborative experiment used the previous real observation and current actions to forecast the scene at the end of the chunk. Planning ran while the arm moved. In the completed run, 560 commands spanned **37.27 seconds** and all 35 transitions had the next chunk ready in time. The follow-up comprised one short test and three full-task attempts, with one completion and two stops. The **13/20** result belongs to the earlier synchronous evaluation. [Methods and timing](docs/async.md) · [113 transitions](data/async_transitions.csv)
+
+## Synchronous evaluation · 20 trials
 
 <p align="center">
   <a href="assets/media/trials.mp4"><img src="assets/media/ordered-sort.gif" width="840" alt="Trial 1, complete red and green placements viewed from the external and wrist cameras"></a>

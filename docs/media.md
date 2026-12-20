@@ -4,6 +4,14 @@
 
 轮次按控制端执行顺序编号。视频保留双相机画面和动作阶段标注，省略段间等待。实际用时见[控制端计时](../data/trials.csv)。
 
+## 早期与后续实验 / Additional runs
+
+[Step 60 · 预测与段末实拍](../assets/media/step60.mp4) · [异步成功录像](../assets/media/async-fdm.mp4) · [时间线与评测条件](async.md)
+
+[![异步录像双相机画面](../assets/media/async-fdm.jpg)](../assets/media/async-fdm.mp4)
+
+Step 60 uses a held observation below each independently decoded forecast. The async video preserves the 561 recorded camera pairs in order. Both sessions were separate from the 20 scored trials.
+
 ## 01　四次执行 / Four physical trials
 
 [![Three terminal observations](../assets/media/end-states.jpg)](../assets/media/trials.mp4)

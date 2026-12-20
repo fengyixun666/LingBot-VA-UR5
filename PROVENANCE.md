@@ -11,3 +11,7 @@ The [adaptation patch](patches/ur5-adaptation.patch) includes excerpts of upstre
 Upstream notices are retained in the source context where present. The [Apache License 2.0 text](third_party/LingBot-VA-Apache-2.0.txt) accompanies the upstream material, including code credited to the Robbyant and Alibaba Wan teams. This project does not provide dataset or model redistribution rights.
 
 The published tools operate offline. Connecting hardware requires an independent review of the installation, calibration, workspace, control interfaces and physical safeguards. This repository contains no motion client.
+
+## Follow-up recordings
+
+The step-60 composite comes from the December 14 hardware session. Its added labels distinguish predictions from recorded observations. The December 17 asynchronous implementation and hardware runs were a collaborative follow-up. The published MP4 covers the completed run, and the timing export covers all four runs. The original 20-trial evaluation used synchronous control. See [recording and timing methods](docs/async.md).
