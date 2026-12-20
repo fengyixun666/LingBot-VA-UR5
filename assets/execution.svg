@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="376" viewBox="0 0 1120 376" role="img">
+<title>Plan the next chunk while the arm moves</title>
+<rect x="0" y="0" width="1120" height="376" rx="0" fill="#f4f7fa"/>
+<text x="36" y="40" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" font-size="16" fill="#00766d" text-anchor="start">LINGBOT-VA   /   EXECUTION ORDER</text>
+<text x="1084" y="40" font-family="Arial, Liberation Sans, sans-serif" font-weight="600" font-size="15" fill="#49647b" text-anchor="end">UR5    •    SCHEMATIC</text>
+<text x="35" y="87" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" font-size="34" fill="#142c43" text-anchor="start">Plan the next chunk while the arm moves</text>
+<text x="36" y="148" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" font-size="21" fill="#142c43" text-anchor="start">Synchronous</text>
+<text x="36" y="267" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" font-size="21" fill="#142c43" text-anchor="start">Asynchronous</text>
+<text x="213" y="139" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" font-size="17" fill="#49647b" text-anchor="start">UR5</text>
+<text x="213" y="185" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" font-size="17" fill="#49647b" text-anchor="start">GPU / PC</text>
+<text x="213" y="258" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" font-size="17" fill="#49647b" text-anchor="start">UR5</text>
+<text x="213" y="304" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" font-size="17" fill="#49647b" text-anchor="start">GPU / PC</text>
+<rect x="318" y="112" width="246" height="40" rx="5" fill="#142c43"/>
+<text x="441.0" y="139" font-family="Arial, Liberation Sans, sans-serif" font-weight="600" font-size="18" fill="white" text-anchor="middle">Execute A</text>
+<rect x="571" y="112" width="260" height="40" rx="5" fill="#f9e5d9"/>
+<text x="701.0" y="139" font-family="Arial, Liberation Sans, sans-serif" font-weight="600" font-size="18" fill="#a34723" text-anchor="middle">Wait for the next plan</text>
+<rect x="838" y="112" width="246" height="40" rx="5" fill="#142c43"/>
+<text x="961.0" y="139" font-family="Arial, Liberation Sans, sans-serif" font-weight="600" font-size="18" fill="white" text-anchor="middle">Execute B</text>
+<rect x="571" y="158" width="260" height="40" rx="5" fill="#00766d"/>
+<text x="701.0" y="185" font-family="Arial, Liberation Sans, sans-serif" font-weight="600" font-size="18" fill="white" text-anchor="middle">Feedback + plan B</text>
+<rect x="318" y="231" width="379" height="40" rx="5" fill="#142c43"/>
+<text x="507.5" y="258" font-family="Arial, Liberation Sans, sans-serif" font-weight="600" font-size="18" fill="white" text-anchor="middle">Execute A</text>
+<rect x="705" y="231" width="379" height="40" rx="5" fill="#142c43"/>
+<text x="894.5" y="258" font-family="Arial, Liberation Sans, sans-serif" font-weight="600" font-size="18" fill="white" text-anchor="middle">Execute B</text>
+<rect x="318" y="277" width="379" height="40" rx="5" fill="#00766d"/>
+<text x="507.5" y="304" font-family="Arial, Liberation Sans, sans-serif" font-weight="600" font-size="18" fill="white" text-anchor="middle">FDM forecast + plan B</text>
+<rect x="705" y="277" width="379" height="40" rx="5" fill="#00766d"/>
+<text x="894.5" y="304" font-family="Arial, Liberation Sans, sans-serif" font-weight="600" font-size="18" fill="white" text-anchor="middle">FDM forecast + plan C</text>
+<text x="36" y="353" font-family="Arial, Liberation Sans, sans-serif" font-weight="400" font-size="19" fill="#49647b" text-anchor="start">Mean gap across chunks</text>
+<text x="318" y="353" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" font-size="19" fill="#a34723" text-anchor="start">3,236.9 ms   /   853 transitions</text>
+<text x="705" y="353" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" font-size="19" fill="#00766d" text-anchor="start">66.5 ms   /   113 transitions</text>
+</svg>

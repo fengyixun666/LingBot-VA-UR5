@@ -75,7 +75,7 @@ The [synthetic adapter](../adapter/actions.py) illustrates the channel math and 
 
 ![Condition slots and mean error by target](../assets/padding.svg)
 
-## 5. An unexplained stall and a 4.290 s mean request cycle
+## 5. Tracing pauses in the synchronous control loop
 
 An early one-chunk run lasted 117.854 s on the client. Inference took 1.312 s and cache writeback 2.716 s. Twelve commands at the nominal cadence account for another 0.8 s. That leaves **about 113 s unexplained**. Synchronous console output occurred between prediction and execution. Video writes and process scheduling were also possible contributors. The timestamps could not locate the stall.
 
@@ -127,3 +127,9 @@ Earlier empty-grasp detection and a larger action budget can be tested separatel
 [Trial 15 with synchronized gripper feedback](../assets/media/retry.mp4)
 
 ![Trial 15, one 475-interval empty closure](../assets/media/empty-close.jpg)
+
+## Follow-up · Overlapping prediction and motion
+
+![Synchronous and asynchronous scheduling](../assets/execution.svg)
+
+The 4.290 s synchronous cycle includes execution. To check continuity, I measured the time between the last command of one chunk and the first command of the next. Including initial chunks, 853 synchronous transitions averaged 3,236.9 ms. The four asynchronous runs yielded 113 transitions averaging 66.5 ms. [Protocol](async.md) · [Per-transition data](../data/async_transitions.csv)
