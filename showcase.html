@@ -1,65 +1,150 @@
 <!doctype html>
 <html lang="zh-CN">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; media-src 'self' file:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'">
-<title>LINGBOT-VA   /   UR5 · 实验回放</title>
+<title>LingBot-VA · UR5 | 实验回放</title>
 <style>
-:root{--bg:#102c30;--accent:#85e4c5;--soft:#c1d4da;--glass:#ffffff0a;--line:#ffffff29}
+:root{color-scheme:dark;--bg:#0c141d;--line:#293642;--soft:#aebfce;--on:#82e5c4;--ink:#f3f7fc}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:#fff;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
-main{width:min(1440px,97%);margin:auto;padding:24px clamp(12px,3vw,46px)}
-header,footer,.control{display:flex;align-items:center;gap:15px;justify-content:space-between;flex-wrap:wrap}
-header{border-bottom:1px solid var(--line);padding-bottom:15px}
-a{color:var(--accent);text-underline-offset:4px}a:hover{color:white}
-b{font-size:17px;color:var(--accent);letter-spacing:1.4px}
-small,footer,.meta{color:var(--soft);font-size:14px}
-h1{font-size:clamp(22px,2.4vw,34px);line-height:1.24;margin:24px 0 12px}
-h2{font-size:clamp(19px,1.7vw,24px);margin:5px 0 10px}
-article{display:grid;grid-template-columns:minmax(0,1fr) minmax(248px,29%);gap:clamp(15px,2.1vw,29px);margin:22px 0 20px}
-video{display:block;width:100%;height:auto;max-height:64vh;background:#091c22;border-radius:7px;object-fit:contain}
-button,select{font:inherit;border-radius:6px;background:var(--glass);color:inherit;border:1px solid var(--line);cursor:pointer}
-button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-select,header button{padding:4px 10px;font-size:14px}option{color:#172b33}
-nav{display:grid;gap:8px}
-nav button{text-align:left;display:flex;flex-direction:column;gap:4px;padding:11px 16px}
-nav button span{font-size:13px;letter-spacing:.4px;color:var(--accent);font-weight:600}
-nav button strong{font-weight:560;line-height:1.4}
-button[aria-pressed=true]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
-button[aria-pressed=true] span{color:inherit}button:hover{border-color:var(--accent)}
-.control{padding:13px 0 10px;border-bottom:1px solid var(--line);font-size:14px;color:var(--soft)}
-#caption{max-width:85ch}p{margin:0 0 12px}footer{border-top:1px solid var(--line);padding-top:13px}#notice{color:#ffe29c}
-@media(max-width:820px){article{grid-template-columns:1fr}video{max-height:55vh}nav{grid-template-columns:repeat(2,minmax(0,1fr))}nav button{padding:10px}nav button strong{font-size:14px}main{padding:15px 9px}.meta{font-size:13px}footer{font-size:12px}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1520px,94%);margin:auto;padding:20px 0 36px}
+header,.brand,.actions,.bar,.outer,.chapterLine,.tools,footer,.readout{display:flex;align-items:center;gap:14px}
+header,.bar,.outer,.chapterLine,footer{justify-content:space-between}
+header{padding:0 0 18px;border-bottom:1px solid var(--line)}
+.brand{font-weight:750;font-size:22px;letter-spacing:-.6px;gap:11px}
+.brand span,.mono,.badge,time,.number{font:600 12px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.6px}
+.brand span{color:var(--on);border-left:1px solid #53616c;padding-left:12px}
+a{color:var(--on);text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:5px}
+.actions,footer,small,.meta{font-size:14px;color:var(--soft)}
+.actions{gap:24px}.actions a{color:inherit}
+h1{font-size:clamp(26px,2.75vw,41px);letter-spacing:-.03em;line-height:1.25;margin:26px 0 8px}
+p{margin:0}.meta{font-size:15px}
+article{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,28%);gap:clamp(22px,3vw,48px);margin:26px 0 32px}
+.viewer{min-width:0}
+.screen{background:#05090f;display:grid;place-items:center;overflow:hidden;border-radius:8px 8px 0 0}
+video{display:block;width:100%;height:clamp(290px,43vw,60vh);object-fit:contain}
+.console{padding:15px 18px 16px;background:#15212e;border-radius:0 0 8px 8px}
+.bar,.tools,.outer,footer{flex-wrap:wrap}
+.bar{margin-top:12px;gap:10px}.tools{gap:7px}
+button,select{font:inherit;font-size:14px;line-height:1.4;color:inherit;background:transparent;border:1px solid #445461;border-radius:6px;padding:8px 12px;cursor:pointer;min-height:38px}
+button:hover,select:hover{border-color:var(--on);color:var(--on)}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--on);outline-offset:3px}
+button[aria-pressed=true],#play{color:var(--bg);background:var(--on);border-color:var(--on);font-weight:700}
+#play{min-width:74px}
+select{max-width:100%}option{color:var(--ink);background:var(--bg)}
+.readout{color:var(--soft);font-size:13px;gap:16px}
+#frames{color:var(--on)}#cursor{color:white}
+.track{position:relative;display:flex;align-items:center;height:18px}
+input{accent-color:var(--on);width:100%;margin:0;cursor:pointer}
+#ticks{position:absolute;inset:0 8px;pointer-events:none}
+#ticks i{position:absolute;top:2px;height:14px;width:2px;background:#f7fafccc}
+#notice{color:#ffcc8f;font-size:14px}
+#notice:empty{display:none}
+.chapterLine{padding-top:22px;gap:10px;color:var(--on);font-size:14px}
+h2{font-size:clamp(20px,1.8vw,28px);line-height:1.35;margin:9px 0}
+#caption{max-width:78ch;color:#c2d0dc}#context{margin-top:15px;color:var(--soft);font-size:14px}
+aside{min-width:0}
+.outer{padding-bottom:12px;color:var(--soft);border-bottom:1px solid var(--line)}
+.outer strong{color:var(--ink)}
+#menu button{display:grid;grid-template-columns:30px 1fr;gap:5px;text-align:left;width:100%;border:0;border-radius:0;border-bottom:1px solid var(--line);padding:13px 8px}
+#menu button strong{font-size:15px;line-height:1.42;font-weight:550}
+#menu button span{grid-row:1/3;align-self:center;color:var(--soft)}
+#menu time{font-weight:500;color:var(--soft)}
+#menu button[aria-pressed=true]{background:color-mix(in srgb,var(--on) 10%,transparent);box-shadow:inset 3px 0 var(--on);color:var(--on)}
+#menu button[aria-pressed=true] span,#menu button[aria-pressed=true] time{color:var(--on)}
+#menu button:hover{background:#182632}
+#picker{margin-top:22px}
+#picker label{display:block;margin-bottom:8px;font-size:14px;color:var(--soft)}
+#pairs{width:100%}
+#pairName{margin-top:9px;font-size:14px;color:var(--on)}
+footer{border-top:1px solid var(--line);padding-top:16px}
+kbd{padding:2px 6px;border:1px solid var(--line);border-radius:4px}
+@media(max-width:900px){
+ article{grid-template-columns:1fr;gap:24px}video{height:auto;max-height:60vh;min-height:150px}
+ #menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .actions{gap:14px}.keys{display:none}
+ main{width:94%;padding-top:15px}
+}
+@media(max-width:570px){
+ .brand{font-size:18px}.actions{gap:10px;flex-wrap:wrap}header{flex-wrap:wrap;gap:8px}.actions a{font-size:12px}
+ #lang{padding:4px 8px;font-size:13px}
+ header{padding-bottom:12px}.brand span{display:none}
+ h1{margin-top:20px}.meta{font-size:14px}
+ article{margin-top:18px}
+ .console{padding:10px}
+ .bar button,.bar select{padding:8px 9px;min-height:42px}
+ .tools{gap:6px}.readout{width:100%;justify-content:space-between}
+ #menu button{grid-template-columns:24px 1fr;padding:12px 8px}
+ #menu button strong{font-size:14px}
+ #menu time{letter-spacing:0;font-size:11px}
+ #menu{grid-template-columns:1fr}
+ .chapterLine{padding-top:16px}
+}
 </style>
+</head>
+<body>
 <main>
-<header><b>LINGBOT-VA   /   UR5</b><button id="lang" type="button">English</button></header>
+<header><div class="brand">LingBot-VA <span>UR5</span></div>
+<div class="actions"><a id="home" hidden href="index.html">项目首页</a><a id="report" hidden href="report.html">实验报告</a><a href="docs/media.md" id="guide">录像索引</a><a href="https://github.com/fengyixun666/LingBot-VA-UR5">GitHub ↗</a><button id="lang">English</button></div></header>
 <h1 id="heading"></h1><p class="meta" id="intro"></p>
-<article><div>
-<video id="video" controls muted preload="metadata" playsinline></video>
-<div class="control"><span id="time"></span>
-<label><span id="rateLabel">回放速度</span> <select id="speed"><option>0.25</option><option>0.5</option><option selected>1</option><option>1.5</option><option>2</option></select> ×</label>
-<a id="file">MP4 ↗</a></div>
+<article>
+<div class="viewer">
+<div class="screen"><video id="video" controls muted playsinline preload="metadata"></video></div>
+<div class="console">
+<div class="track"><input id="seek" type="range" min="0" max="1" step="any" value="0"><div id="ticks"></div></div>
+<div class="bar">
+<div class="tools">
+<button id="play">播放</button><button id="prev">−1 帧</button><button id="next">+1 帧</button>
+<select id="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+<button id="full">⛶</button>
+</div>
+<div class="readout mono"><span id="cursor"></span><span id="frames"></span></div></div>
+</div>
 <p id="notice" role="status"></p>
-<h2 id="chapter"></h2><p id="caption"></p></div>
-<aside><nav id="menu"></nav></aside></article>
-<footer><span id="bound"></span><a href="docs/media.md">Frame index ↗</a></footer>
+<div class="chapterLine"><span id="time" class="badge"></span><a id="file" target="_blank" rel="noopener">MP4 ↗</a></div>
+<h2 id="chapter"></h2><p id="caption"></p><p id="context"></p>
+</div>
+<aside>
+<div class="outer"><strong id="playlist">录像章节</strong><span id="count" class="mono"></span></div>
+<nav id="menu"></nav>
+<div id="picker" hidden><label for="pairs" id="hint"></label><select id="pairs"></select><p id="pairName"></p></div>
+</aside>
+</article>
+<footer><span id="bound"></span><div class="keys"><kbd>Space</kbd> <span id="keyPlay"></span>　<kbd>←</kbd> <kbd>→</kbd> <span id="keyFrame"></span></div></footer>
 </main>
 <script>
 "use strict";
 const info = {
   "heading": [
-    "从抓起到放对，哪一步出了问题？",
-    "Which part of the pick-and-place sequence failed?"
+    "从抓取偏位到连续分拣",
+    "From a missed grasp to continuous sorting"
   ],
   "intro": [
-    "按时间查看早期联调、20 轮同步评测和后续异步实验。",
-    "Early hardware testing, the 20-trial synchronous evaluation and the asynchronous follow-up."
+    "第 60 步联调、20 轮同步评测与后续异步实验。同步组按物体与放置顺序判分，完成 13 轮。",
+    "Step 60, synchronous evaluation and asynchronous follow-up. The synchronous policy completed both placements in order in 13 of 20 trials."
   ],
   "bound": [
     "同步回放按动作序号省略等待。异步录像保留 15 fps。",
     "Synchronous clips omit waits. The asynchronous clip plays at 15 fps."
   ],
   "clips": [
+    {
+      "label": "STEP 60   /   00:00",
+      "file": "step60",
+      "t": 0,
+      "poster": "step60",
+      "title": [
+        "模型预测抓起，实拍红柱仍在桌面",
+        "Predicted lift, observed miss"
+      ],
+      "desc": [
+        "约 6.9 秒看第 8 段。上排是预测，下排每段固定显示最后一张回传画面。",
+        "At 6.9 s, compare the forecast above with the last observation of chunk 8 below."
+      ],
+      "fps": 15
+    },
     {
       "label": "01   /   00:00",
       "file": "trials",
@@ -72,7 +157,8 @@ const info = {
         "全局视角显示两次搬运的路径，腕部视角能看到松爪后盒中的物体。",
         "The fixed view shows both transfers. The wrist view shows the objects after release."
       ],
-      "poster": "views"
+      "poster": "views",
+      "fps": 30
     },
     {
       "label": "02   /   00:20.17",
@@ -86,7 +172,8 @@ const info = {
         "绿柱滑向棕盒。夹爪空着抬起，再次接近、抓起，最终放进黑盒。",
         "Green slips toward the brown box. After an empty lift the gripper returns and completes the placement."
       ],
-      "poster": "views"
+      "poster": "views",
+      "fps": 30
     },
     {
       "label": "10   /   00:37.27",
@@ -100,7 +187,8 @@ const info = {
         "黑盒里的黄色星星解释了为什么 14 次松爪只能算 13 次成功。",
         "The yellow star in the box explains the gap between 14 releases and 13 successes."
       ],
-      "poster": "end-states"
+      "poster": "end-states",
+      "fps": 30
     },
     {
       "label": "17   /   00:44.07",
@@ -114,7 +202,8 @@ const info = {
         "重抓后还剩 145 个动作间隔，等于成功组中位数。延长预算能否解决还要额外验证。",
         "The final close left 145 intervals, the median for successful transfers. A longer budget remains untested."
       ],
-      "poster": "end-states"
+      "poster": "end-states",
+      "fps": 30
     },
     {
       "label": "01   /   574 PAIRS",
@@ -128,7 +217,8 @@ const info = {
         "上排为逐段生成的预测，下排为动作后的画面。左右分别为全局与腕部视角。每段都利用此前的真实反馈。",
         "Predictions above and post-action samples below. Each chunk uses earlier observations. Left is the global view, right is the wrist."
       ],
-      "poster": "prediction"
+      "poster": "prediction",
+      "fps": 15
     },
     {
       "label": "15   /   GRIPPER TRACE",
@@ -142,21 +232,8 @@ const info = {
       "desc": [
         "蓝线是夹爪指令，黄线是位置反馈。白线跟随当前动作。时间以第 444 点为零，包含真实等待。",
         "Blue is the command, yellow the position readback. The cursor follows the action index. Time is measured from index 444 and includes waits."
-      ]
-    },
-    {
-      "label": "STEP 60   /   00:00",
-      "file": "step60",
-      "t": 0,
-      "poster": "step60",
-      "title": [
-        "模型预测抓起，实拍红柱仍在桌面",
-        "Predicted lift, observed miss"
       ],
-      "desc": [
-        "约 6.9 秒看第 8 段。上排是预测，下排每段固定显示最后一张回传画面。",
-        "At 6.9 s, compare the forecast above with the last observation of chunk 8 below."
-      ]
+      "fps": 30
     },
     {
       "label": "ASYNC   /   00:00",
@@ -170,58 +247,166 @@ const info = {
       "desc": [
         "后续实验第 4 次运行。两路实拍共 561 帧，35 次换段的下一段均提前就绪。",
         "Run 4 of the follow-up. Both cameras cover 561 frames. The next chunk was ready at all 35 transitions."
-      ]
+      ],
+      "fps": 15
     }
-  ]
+  ],
+  "brand": "LingBot-VA",
+  "repo": "LingBot-VA-UR5",
+  "scope": "UR5"
 };
 const $ = id => document.getElementById(id);
-const player=$("video"), clips=info.clips;
-let lang=0, current=0, source="", pending=null;
+const player = $("video");
+const clips = info.clips;
+const pad = n => String(n).padStart(2, "0");
+const clock = t => Number.isFinite(t) ? pad(Math.floor(t/60))+":"+pad(Math.floor(t%60)) : "--:--";
+let lang = new URLSearchParams(location.search).get("lang")==="en" ? 1 : 0;
+let current=0, source="", pending=null;
+const tr=(zh,en)=>lang ? en : zh;
+
 function refresh(){
- document.documentElement.lang = lang?"en":"zh-CN";
- $("lang").textContent=lang?"中文":"English";
- for (const key of ["heading","intro","bound"]) $(key).textContent=info[key][lang];
- $("rateLabel").textContent=lang?"Speed":"回放速度";
- $("menu").replaceChildren(...clips.map((c,i)=>{
-   const btn=document.createElement("button"),num=document.createElement("span"),txt=document.createElement("strong");
-   num.textContent=c.label;txt.textContent=c.title[lang];btn.append(num,txt);
-   btn.type="button";btn.onclick=()=>jump(i,true);return btn;
- }));
- highlight();
+  document.documentElement.lang = tr("zh-CN","en");
+  document.title=info.brand+" · "+tr("实验回放","Experiment replay");
+  $("lang").textContent=tr("English","中文");
+  $("home").textContent=tr("项目首页","Overview");
+  $("report").textContent=tr("实验报告","Report");
+  if(location.protocol==="https:" || location.protocol==="http:"){
+    $("home").hidden=$("report").hidden=false;
+    $("guide").href="https://github.com/fengyixun666/"+info.repo+"/blob/main/docs/media.md";
+  }
+  $("guide").textContent=tr("录像索引","Index");
+  $("playlist").textContent=tr("录像章节","Chapters");
+  $("prev").textContent=tr("−1 帧","−1 frame");
+  $("next").textContent=tr("+1 帧","+1 frame");
+  $("keyPlay").textContent=tr("播放 / 暂停","Play / pause");
+  $("keyFrame").textContent=tr("逐帧查看","Step through frames");
+  for(const key of ["heading","intro","bound"]) $(key).textContent=info[key][lang];
+  for(const [id,zh,en] of [["speed","回放速度","Playback rate"],["seek","视频进度","Timeline"],["full","全屏","Fullscreen"]]){
+    $(id).title=tr(zh,en);
+    $(id).setAttribute("aria-label",tr(zh,en));
+  }
+  $("menu").replaceChildren(...clips.map((c,i)=>{
+    const btn=document.createElement("button"), num=document.createElement("span");
+    const title=document.createElement("strong"), meta=document.createElement("time");
+    num.className="number";num.textContent=pad(i+1);
+    title.textContent=c.title[lang];meta.textContent=c.label;
+    btn.append(num,meta,title);
+    btn.onclick=()=>{jump(i,true);if(matchMedia("(max-width:900px)").matches)player.scrollIntoView({block:"start"})};
+    return btn;
+  }));
+  if(info.cases){
+    $("picker").hidden=false;
+    $("hint").textContent=tr("11 对翻转 · 按任务和试次跳转","11 reversals · Jump by task and trial");
+    $("pairs").replaceChildren(new Option(tr("选择对照试次","Select a pair"),""),
+      ...info.cases.map(([t,id,title])=>new Option(clock(t)+"   "+id+" · "+title,t)));
+  }
+  highlight();update();
 }
 function highlight(){
- const c=clips[current];
- $("chapter").textContent=c.title[lang];$("caption").textContent=c.desc[lang];
- $("time").textContent=c.label;
- $("file").href="assets/media/"+c.file+".mp4";
- Array.from($("menu").children).forEach((b,i)=>b.setAttribute("aria-pressed",String(i===current)));
+  const c=clips[current];
+  $("chapter").textContent=c.title[lang];
+  $("caption").textContent=c.desc[lang];
+  $("time").textContent=c.label;
+  $("count").textContent=pad(current+1)+" / "+pad(clips.length);
+  $("file").href="assets/media/"+c.file+".mp4";
+  $("context").textContent=c.fps+" fps · "+tr("帧号对应回放文件","Frame numbers refer to the video file");
+  player.setAttribute("aria-label",c.title[lang]);
+  Array.from($("menu").children).forEach((b,i)=>b.setAttribute("aria-pressed",String(i===current)));
 }
+function update(){
+  const t=pending ? pending.t : player.currentTime;
+  const fps=clips[current].fps;
+  const duration=player.duration;
+  $("play").textContent=player.paused ? tr("播放","Play") : tr("暂停","Pause");
+  $("cursor").textContent=clock(t)+" / "+clock(duration);
+  $("seek").value=duration ? t/duration : 0;
+  $("seek").setAttribute("aria-valuetext",$("cursor").textContent);
+  const maxFrame=Math.round(duration*fps);
+  $("frames").textContent=tr("第 ","Frame ")+(maxFrame ? Math.min(maxFrame,Math.floor(t*fps+0.001)+1) : "—")+tr(" 帧","");
+  if(info.cases){
+    const item=source==="changes" ? info.cases.filter(([start])=>start<=t+0.0001).pop() : null;
+    $("pairs").value=item ? String(item[0]) : "";
+    $("pairName").textContent=item ? item[2] : "";
+  }
+  if(!pending && !player.seeking){
+    let i=-1;
+    clips.forEach((c,index)=>{if(c.file===source && c.t<=t+0.0001)i=index});
+    if(i>=0 && i!==current){current=i;highlight()}
+  }
+}
+function play(){player.play().catch(()=>update())}
+function toggle(){if(player.paused)play();else player.pause()}
 function seek(){
- if(!pending||!player.readyState)return;
- const play=pending.play;player.currentTime=pending.t;pending=null;
- player.playbackRate=Number($("speed").value);
- if(play)player.play().catch(()=>{});
+  if(!pending || player.readyState<1)return;
+  const target=pending;
+  pending=null;
+  player.currentTime=target.t;
+  player.playbackRate=Number($("speed").value);
+  if(target.play)play();
+  update();
 }
-function jump(i,play){
- current=i;const c=clips[i];highlight();
- pending={t:c.t,play};$("notice").textContent="";
- if(c.file!==source){
-   source=c.file;player.poster="assets/media/"+c.poster+".jpg";
-   player.src="assets/media/"+source+".mp4";player.load()
- }
- seek();
+function jump(i,autoplay,offset=clips[i].t){
+  current=i;
+  const clip=clips[i];
+  pending={t:offset,play:autoplay};
+  $("notice").textContent="";
+  if(clip.file!==source){
+    source=clip.file;
+    $("ticks").replaceChildren();
+    player.poster="assets/media/"+clip.poster+".jpg";
+    player.src="assets/media/"+source+".mp4";
+    player.load();
+  }
+  highlight();seek();update();
 }
-player.onloadedmetadata=seek;
-player.onseeked=()=>{player.playbackRate=Number($("speed").value)};
-player.ontimeupdate=()=>{
- if(pending||player.seeking)return;
- let index=current;
- clips.forEach((c,i)=>{if(c.file===source && player.currentTime+0.001>=c.t)index=i});
- if(index!==current){current=index;highlight()}
+function step(delta){
+  if(!Number.isFinite(player.duration))return;
+  player.pause();
+  const fps=clips[current].fps;
+  const last=Math.round(player.duration*fps)-1;
+  const frame=Math.min(last,Math.floor(player.currentTime*fps+0.001));
+  player.currentTime=Math.max(0,Math.min(last,frame+delta))/fps;
+  update();
+}
+player.onloadedmetadata=()=>{
+  const marks=source==="changes" ? info.cases.map(c=>c[0]) : clips.filter(c=>c.file===source).map(c=>c.t);
+  $("ticks").replaceChildren(...marks.filter(Boolean).map(t=>{
+    const tick=document.createElement("i");tick.style.left=(100*t/player.duration)+"%";return tick;
+  }));
+  seek();update();
 };
-player.onerror=()=>{$("notice").textContent=lang?"Keep the assets folder beside this file, or open the MP4 directly.":"请保留同级 assets 文件夹，或用本地播放器打开 MP4。"};
+for (const event of ["play","pause","timeupdate","seeked","ended","durationchange"])player.addEventListener(event,update);
+player.onerror=()=>{$("notice").textContent=tr("请保留同级 assets 文件夹，或直接打开 MP4。","Keep the assets folder beside this file or open the MP4 directly.")};
 $("speed").onchange=e=>player.playbackRate=Number(e.target.value);
+player.onratechange=()=>{if(!pending)$("speed").value=String(player.playbackRate)};
 $("lang").onclick=()=>{lang=1-lang;refresh()};
-refresh();jump(0,false);
+$("play").onclick=toggle;
+$("prev").onclick=()=>step(-1);
+$("next").onclick=()=>step(1);
+$("seek").oninput=e=>{if(player.duration)player.currentTime=Number(e.target.value)*player.duration};
+$("full").onclick=()=>{
+  if(player.requestFullscreen)player.requestFullscreen().catch(()=>{});
+  else if(player.webkitEnterFullscreen)player.webkitEnterFullscreen();
+};
+$("pairs").onchange=e=>{
+  if(e.target.value==="")return;
+  jump(clips.findIndex(c=>c.file==="changes"),true,Number(e.target.value));
+  if(matchMedia("(max-width:900px)").matches)player.scrollIntoView({block:"start"});
+};
+document.addEventListener("keydown",e=>{
+  if(e.target.closest("button,select,video,input,a") || e.altKey || e.ctrlKey || e.metaKey)return;
+  if(["Space","ArrowRight","ArrowLeft"].includes(e.code)){
+    e.preventDefault();
+    if(e.code==="Space")toggle();else step(e.code==="ArrowRight"?1:-1);
+  }
+});
+refresh();
+function loadChapter(){
+  const requested=location.hash.slice(1);
+  jump(Math.max(0,clips.findIndex(c=>c.file===requested)),false);
+}
+window.addEventListener("hashchange",loadChapter);
+loadChapter();
 </script>
+</body>
 </html>

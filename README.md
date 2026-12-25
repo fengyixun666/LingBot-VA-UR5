@@ -1,8 +1,14 @@
 # LingBot-VA · 从双相机示教到 UR5 连续分拣
 
-[English](README_EN.md) · [工程日志](docs/engineering.zh-CN.md) · [训练适配](docs/training.md) · [真机录像](docs/media.md) · [源码补丁](patches/ur5-adaptation.patch)
+**[项目在线展示 ↗](https://fengyixun666.github.io/LingBot-VA-UR5/)**　 /　 **[直接看实验 ↗](https://fengyixun666.github.io/LingBot-VA-UR5/report.html)**　 /　 **[真机视频 ↗](https://fengyixun666.github.io/LingBot-VA-UR5/showcase.html)**
 
-任务是从四件物体中挑出红柱放进棕盒，再把绿柱放进黑盒。我用手柄录制 **65 条双相机示教**，微调 5B 级 LingBot-VA，并在 UR5 上完成同步闭环评测。固定台架和指令，改变物体摆位，**20 轮中有 13 轮按顺序完成**。
+![LingBot-VA · Red to brown, then green to black](assets/ur5.svg)
+
+从四件物体里挑出红柱放进棕盒，再把绿柱放进黑盒。两个盒子固定，每轮改变物体摆位。**20 轮同步评测中，红柱全部放对，17 轮带起绿柱，13 轮按序完成。**
+
+我用手柄采集 65 条双相机示教，将 5B 级 LingBot-VA 适配到单臂 UR5，完成全参微调、离线选型和真机部署。后续单独测试了异步推理，检查下一段动作能否在当前段结束前到达。
+
+[English](README_EN.md) · [工程日志](docs/engineering.zh-CN.md) · [训练适配](docs/training.md) · [真机录像](docs/media.md) · [源码补丁](patches/ur5-adaptation.patch)
 
 <p align="center">
   <a href="https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/trials.mp4"><img src="assets/media/ordered-sort.gif" width="840" alt="第 1 轮完整顺序分拣。左侧全局相机，右侧腕部相机。点击查看四个代表案例。"></a>
@@ -24,15 +30,17 @@
 
 ## 第 60 步上机 · 预测里抓起了红柱，实拍里却抓空了
 
-[![上排模型预测，下排逐段显示末帧实拍](assets/media/step60.gif)](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/step60.mp4)
+<p align="center">
+  <a href="https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/step60.mp4"><img src="assets/media/step60.gif" width="512" alt="上排模型预测，下排逐段显示末帧实拍"></a>
+</p>
 
 *点击查看 26 秒完整回放。上排模型预测，下排固定显示每段最后一张实拍。约 6.9 秒看第 8 段，预测中红柱跟着夹爪抬起，实拍中红柱留在桌上。*
 
 这次联调留下 30 段预测、动作和实拍。最初我怀疑模型欠拟合。回放 5 条留出示教时，闭爪 F1 达到 85.75%，末端目标位置逐轴平均误差仍有 68.67 mm。**夹爪可以在正确的时间合上，却在错误的位置抓空。** 后续选型同时看位置、开合时序和计算时间，实际抓放结果由录像核对。
 
-## 从 10 个检查点选出上机配置
+## 离线选型 · 为什么用第 260 步上机？
 
-标准回放用示教录像作视觉输入，把模型上一段的预测动作写回历史。下表列出主要候选，动作 CFG 始终为 1。位置误差取 XYZ 逐轴 MAE，闭爪 F1 衡量合爪时机与示教的吻合程度。
+标准回放用示教录像作视觉输入，把模型上一段的预测动作写回历史。5 条留出示教上共比较 10 个检查点，下表列出主要候选，动作 CFG 始终为 1。位置误差取 XYZ 逐轴 MAE，闭爪 F1 衡量合爪时机与示教的吻合程度。
 
 | 权重 | 视频 CFG | 视频 / 动作去噪步数 | 位置误差 | 闭爪 F1 | 本地预测 + KV 更新 |
 |---|---:|---:|---:|---:|---:|
@@ -43,9 +51,9 @@
 | 260 | 1 | 5 / 10 | 61.04 mm | **89.09%** | 1.402 s |
 | **260** | **1** | **3 / 5** | **55.44 mm** | **87.92%** | **0.981 s** |
 
-**选权重。** 第 220 步在标准回放中位置误差最小。第 260 步的闭爪 F1 高出 3.57 个百分点，而且位置与夹爪两项都优于最后的第 300 步。分拣要求连续抓放两次，因此我继续测试 260 的推理配置。
+**选权重。** 第 220 步在标准回放中位置误差最小。第 260 步的闭爪 F1 比第 220 步高 3.57 个百分点。对比最终第 300 步，260 的位置误差低 **5.82 mm**，闭爪 F1 高 **5.03 个百分点**。分拣要求连续抓放两次，因此我继续测试 260 的推理配置。
 
-**调推理。** 视频 CFG 从 5 降到 3，仍要计算两份结果。降到 1 后只算有文本指令的分支。再同时减少两路去噪步数，单段本地用时从 1.833 降至 **0.981 秒**。最终选用表中最后一行，视频和动作均去噪到终点。
+**调推理。** 视频 CFG 从 5 降到 3，仍要计算两份结果。降到 1 后只算有文本指令的分支，周期缩短至 **1.402 秒**。再同时减少两路去噪步数，单段本地用时从 1.833 降至 **0.981 秒**。最终选用表中最后一行，视频和动作均去噪到终点。
 
 **查误差。** 离线录像沿着示教走，模型却可能预测了另一个方向。我固定录像和第 260 步的标准设置，仅把历史换成与录像匹配的示教动作，逐轴 MAE 从 58.39 降到 **4.92 mm**。这项对照说明回放误差对历史输入很敏感。真机表现另按物体是否入盒评估。
 
@@ -61,7 +69,7 @@
 [配对数据](data/padding.csv) · [逐点曲线](data/padding_curve.csv)
 </details>
 
-## 同步闭环 · 20 轮里，任务在哪一步中断？
+## 同步闭环 · 7 轮失败都发生在第二次分拣
 
 Windows PC 通过 WebSocket 请求 A800 推理。每段动作执行完，PC 把两路实拍传回服务器更新 KV 缓存，再计算下一段。控制端与服务端共匹配 **873 段预测**。
 
@@ -81,7 +89,9 @@ Windows PC 通过 WebSocket 请求 A800 推理。每段动作执行完，PC 把�
 
 *第 2 轮，绿柱滑走后，机械臂重新抓取并完成放置。*
 
-[![第 15 轮重抓与夹爪曲线 · 加速回放](assets/media/retry.gif)](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/retry.mp4)
+<p align="center">
+  <a href="https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/retry.mp4"><img src="assets/media/retry.gif" width="840" alt="第 15 轮重抓与夹爪曲线 · 加速回放"></a>
+</p>
 
 *第 15 轮，画面下方的蓝线是夹爪指令，黄线是位置反馈。点击查看曲线与实拍。*
 
@@ -91,11 +101,14 @@ Windows PC 通过 WebSocket 请求 A800 推理。每段动作执行完，PC 把�
 
 ### 模型预测和实拍怎样对齐？
 
-[![第 1 轮模型预测在上、执行后的相机画面在下，两排各有全局和腕部视角](assets/media/prediction.gif)](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/prediction.mp4)
+<p align="center">
+  <a href="https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/prediction.mp4"><img src="assets/media/prediction.gif" width="840" alt="第 1 轮模型预测在上、执行后的相机画面在下，两排各有全局和腕部视角"></a>
+</p>
 
 *第 1 轮，上排预测，下排实拍。37 个动作块连续解码，按 574 个实际下发的目标配对。每段预测都会用到之前的真实反馈。*
 
-## 复核项目
+<details>
+<summary>本地复核 · 运行代码与离线播放器</summary>
 
 ```bash
 python -m ur5_eval
@@ -106,7 +119,9 @@ python -m unittest discover -s tests
 
 Python 3.10+ 标准库即可运行。打开 `outputs/report.html` 查看逐轮分析，下载仓库后可用 [本地播放器](showcase.html) 浏览录像。[上游模型](https://github.com/Robbyant/lingbot-va) · [论文](https://arxiv.org/abs/2601.21998) · [工作分工](PROVENANCE.md)
 
-## 异步推理 · 让下一段动作提前就绪
+</details>
+
+## 异步推理 · 跨段指令间隔从 3.24 秒到 66.5 毫秒
 
 ![Plan the next chunk while the arm moves](assets/execution.svg)
 
@@ -114,7 +129,9 @@ Python 3.10+ 标准库即可运行。打开 `outputs/report.html` 查看逐轮�
 
 我沿用 step 260，把下一段预测提前到当前段的执行期间。前向动力学模型（FDM）根据上一段实拍和正在执行的动作推演本段结束时的画面，再据此规划下一段。新的实拍传回后刷新历史。
 
-[![异步真机双相机录像，加速预览](assets/media/async-fdm.gif)](https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/async-fdm.mp4)
+<p align="center">
+  <a href="https://raw.githubusercontent.com/fengyixun666/LingBot-VA-UR5/main/assets/media/async-fdm.mp4"><img src="assets/media/async-fdm.gif" width="840" alt="异步真机双相机录像，加速预览"></a>
+</p>
 
 *异步第 4 次运行。点击看完整 15 fps 录像。560 个目标从首条写入到末条写入相隔 **37.27 秒**，35 次换段时，下一段最少提前 118.6 ms 到达。*
 

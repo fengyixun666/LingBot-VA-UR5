@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LingBot-VA · 冯一洵的机器人学习实验</title>
+<meta name="description" content="从 65 条双相机示教出发，微调 5B 级世界动作模型。先抓红柱放进棕盒，再抓绿柱放进黑盒。20 轮同步真机评测中，13 轮按序完成。">
+<link rel="stylesheet" href="assets/project.css">
+</head><body class="ur5">
+<div class="wrap">
+<nav><a class="brand" href="https://fengyixun666.github.io/"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3.2" d="M3 27H18M10 27L6 14L19 5L27 13M22 19L27 13L31 18"/><circle cx="6" cy="14" r="4" fill="currentColor"/></svg>冯一洵</a>
+<div class="navlinks"><a href="report.html">交互实验</a><a href="showcase.html">视频展厅</a><a href="https://github.com/fengyixun666/LingBot-VA-UR5">GitHub ↗</a><a href="https://github.com/fengyixun666/LingBot-VA-UR5/blob/main/README_EN.md">EN</a></div></nav>
+<main><div class="hero"><div>
+<div class="kicker">UR5   /   REAL ROBOT</div><h1>LingBot-VA</h1><h2>让机械臂按顺序分拣两件物体</h2><p>从 65 条双相机示教出发，微调 5B 级世界动作模型。先抓红柱放进棕盒，再抓绿柱放进黑盒。20 轮同步真机评测中，13 轮按序完成。</p>
+<div class="actions"><a class="primary" href="showcase.html#trials">▶　逐段看录像</a><a class="inline" href="#evidence">查看实验数据 ↓</a></div>
+</div>
+<figure><div class="stage"><div class="status"><span>DUAL CAMERA   /   FOUR TRIALS</span><span>UR5 CB3</span></div>
+<video muted playsinline loop controls preload="metadata" poster="assets/media/views.jpg" src="assets/media/trials.mp4" aria-label="左侧全局，右侧腕部。录像按动作序号播放，省略段间等待。"></video></div>
+<figcaption>左侧全局，右侧腕部。录像按动作序号播放，省略段间等待。<a href="assets/media/trials.mp4">打开 MP4 ↗</a></figcaption></figure></div>
+<div class="strip"><div><b>65 条</b><span>遥操作示教 · 60 训 / 5 验</span></div><div><b>300 步</b><span>共享骨干全参数微调</span></div><div><b>13 / 20</b><span>按实物和顺序核验的完成轮次</span></div></div>
+<section id="evidence"><div><div class="kicker">EXPERIMENTS</div><h2>为什么选第 260 步上机？</h2><p>用同样 5 条留出示教回放 10 个检查点。选型时同时看位置误差、夹爪开合和本地计算时间。下方均采用模型预测动作作为历史，动作 CFG 固定为 1。</p><a class="inline" href="report.html">逐轮查看 20 次实测 →</a></div>
+<div class="panel"><div class="choices"><button type="button">选权重</button><button type="button">调视频 CFG</button><button type="button">减少去噪步数</button></div><div aria-live="polite"><div class="row"><div><span></span><strong></strong></div><div class="track"><i></i></div></div><div class="row"><div><span></span><strong></strong></div><div class="track"><i></i></div></div><p id="finding"></p></div></div></section>
+<section class="study"><figure><a href="showcase.html#async-fdm"><img loading="lazy" src="assets/media/async-fdm.gif" alt="1 次短测与 3 次完整尝试 · 画面为成功的一次"></a><figcaption>1 次短测与 3 次完整尝试 · 画面为成功的一次</figcaption></figure>
+<div><div class="kicker">ASYNCHRONOUS EXECUTION</div><h2>边执行，边算下一段</h2><p>同步评测里，两个动作段交界处的指令平均相隔 3.237 秒。后续用前向动力学预测当前动作的结果，提前规划下一段。4 次异步测试共 113 次换段，指令平均相隔 66.5 毫秒。</p><div class="actions"><a class="inline" href="showcase.html#async-fdm">播放完整录像 →</a><a href="https://github.com/fengyixun666/LingBot-VA-UR5/blob/main/docs/async.md">实验记录 ↗</a></div></div></section></main>
+<footer><a href="https://fengyixun666.github.io/">返回个人主页</a><a href="https://github.com/fengyixun666/LingBot-VA-UR5/blob/main/PROVENANCE.md">实现分工与来源</a><a href="https://fengyixun666.github.io/Fast-WAM-LIBERO/">另一个项目　<b>Fast-WAM-LIBERO ↗</b></a></footer></div>
+<script type="application/json" id="comparisons">[
+  {
+    "values": [
+      [
+        "第 300 步",
+        64.21,
+        "64.21 mm"
+      ],
+      [
+        "第 260 步",
+        58.39,
+        "58.39 mm"
+      ]
+    ],
+    "note": "相同的 5 步视频、10 步动作去噪，视频 CFG 为 5。第 260 步位置误差少 5.82 mm，闭爪 F1 高 5.03 个百分点。"
+  },
+  {
+    "values": [
+      [
+        "视频 CFG 5",
+        1.833,
+        "1.833 s"
+      ],
+      [
+        "视频 CFG 1",
+        1.402,
+        "1.402 s"
+      ]
+    ],
+    "note": "固定第 260 步权重与两路去噪步数，省去额外的无条件预测。单段本地预测与缓存更新时间缩短 0.431 秒。"
+  },
+  {
+    "values": [
+      [
+        "视频 5 步 · 动作 10 步",
+        1.402,
+        "1.402 s"
+      ],
+      [
+        "视频 3 步 · 动作 5 步",
+        0.981,
+        "0.981 s"
+      ]
+    ],
+    "note": "两路 CFG 均为 1。两路去噪都走到终点，闭爪 F1 从 89.09% 变为 87.92%。这里计时包含本地预测和缓存更新。"
+  }
+]</script>
+<script src="assets/project.js"></script>
+</body></html>
