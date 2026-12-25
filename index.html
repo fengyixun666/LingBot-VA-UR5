@@ -2,24 +2,80 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LingBot-VA · 冯一洵的机器人学习实验</title>
-<meta name="description" content="从 65 条双相机示教出发，微调 5B 级世界动作模型。先抓红柱放进棕盒，再抓绿柱放进黑盒。20 轮同步真机评测中，13 轮按序完成。">
+<meta name="description" content="用 65 条双相机示教微调 LingBot-VA，让 UR5 先把红柱放进棕盒，再把绿柱放进黑盒。按物体和入盒顺序复核了 20 轮真机录像。">
 <link rel="stylesheet" href="assets/project.css">
 </head><body class="ur5">
 <div class="wrap">
 <nav><a class="brand" href="https://fengyixun666.github.io/"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3.2" d="M3 27H18M10 27L6 14L19 5L27 13M22 19L27 13L31 18"/><circle cx="6" cy="14" r="4" fill="currentColor"/></svg>冯一洵</a>
 <div class="navlinks"><a href="report.html">交互实验</a><a href="showcase.html">视频展厅</a><a href="https://github.com/fengyixun666/LingBot-VA-UR5">GitHub ↗</a><a href="https://github.com/fengyixun666/LingBot-VA-UR5/blob/main/README_EN.md">EN</a></div></nav>
-<main><div class="hero"><div>
-<div class="kicker">UR5   /   REAL ROBOT</div><h1>LingBot-VA</h1><h2>让机械臂按顺序分拣两件物体</h2><p>从 65 条双相机示教出发，微调 5B 级世界动作模型。先抓红柱放进棕盒，再抓绿柱放进黑盒。20 轮同步真机评测中，13 轮按序完成。</p>
-<div class="actions"><a class="primary" href="showcase.html#trials">▶　逐段看录像</a><a class="inline" href="#evidence">查看实验数据 ↓</a></div>
+<main>
+<div class="chapters" role="navigation" aria-label="项目内容"><a href="#alignment">数据对齐</a><a href="#training">后训练</a><a href="#step60">早期上机</a><a href="#selection">离线选型</a><a href="#closed-loop">真机闭环</a><a href="#async">异步推理</a></div>
+<div class="hero"><div>
+<div class="kicker">UR5   /   REAL ROBOT</div><h1>LingBot-VA</h1><h2><span>UR5 双相机后训练</span><span>与真机闭环部署</span></h2><p>用 65 条双相机示教微调 LingBot-VA，让 UR5 先把红柱放进棕盒，再把绿柱放进黑盒。按物体和入盒顺序复核了 20 轮真机录像。</p>
+<div class="actions"><a class="primary" href="showcase.html#trials">▶　逐段看录像</a><a class="inline" href="#alignment">查看实验过程 ↓</a></div>
 </div>
 <figure><div class="stage"><div class="status"><span>DUAL CAMERA   /   FOUR TRIALS</span><span>UR5 CB3</span></div>
 <video muted playsinline loop controls preload="metadata" poster="assets/media/views.jpg" src="assets/media/trials.mp4" aria-label="左侧全局，右侧腕部。录像按动作序号播放，省略段间等待。"></video></div>
 <figcaption>左侧全局，右侧腕部。录像按动作序号播放，省略段间等待。<a href="assets/media/trials.mp4">打开 MP4 ↗</a></figcaption></figure></div>
 <div class="strip"><div><b>65 条</b><span>遥操作示教 · 60 训 / 5 验</span></div><div><b>300 步</b><span>共享骨干全参数微调</span></div><div><b>13 / 20</b><span>按实物和顺序核验的完成轮次</span></div></div>
-<section id="evidence"><div><div class="kicker">EXPERIMENTS</div><h2>为什么选第 260 步上机？</h2><p>用同样 5 条留出示教回放 10 个检查点。选型时同时看位置误差、夹爪开合和本地计算时间。下方均采用模型预测动作作为历史，动作 CFG 固定为 1。</p><a class="inline" href="report.html">逐轮查看 20 次实测 →</a></div>
-<div class="panel"><div class="choices"><button type="button">选权重</button><button type="button">调视频 CFG</button><button type="button">减少去噪步数</button></div><div aria-live="polite"><div class="row"><div><span></span><strong></strong></div><div class="track"><i></i></div></div><div class="row"><div><span></span><strong></strong></div><div class="track"><i></i></div></div><p id="finding"></p></div></div></section>
-<section class="study"><figure><a href="showcase.html#async-fdm"><img loading="lazy" src="assets/media/async-fdm.gif" alt="1 次短测与 3 次完整尝试 · 画面为成功的一次"></a><figcaption>1 次短测与 3 次完整尝试 · 画面为成功的一次</figcaption></figure>
-<div><div class="kicker">ASYNCHRONOUS EXECUTION</div><h2>边执行，边算下一段</h2><p>同步评测里，两个动作段交界处的指令平均相隔 3.237 秒。后续用前向动力学预测当前动作的结果，提前规划下一段。4 次异步测试共 113 次换段，指令平均相隔 66.5 毫秒。</p><div class="actions"><a class="inline" href="showcase.html#async-fdm">播放完整录像 →</a><a href="https://github.com/fengyixun666/LingBot-VA-UR5/blob/main/docs/async.md">实验记录 ↗</a></div></div></section></main>
+<div id="evidence">
+<section id="alignment" class="chapter">
+  <div class="chapter-copy">
+    <h2>数据对齐</h2>
+    <h3>把两路画面与四维指令对齐</h3>
+    <p>固定相机看两个盒子，腕部相机看夹爪下的物体。用手柄遥操时同时记录指令和实测状态，训练标签取目标 XYZ 和夹爪指令。</p><p>按整条轨迹划分 60 训、5 验。转换为 LeRobot v2.1，流式 VAE 单独编码起始帧，之后每 4 帧编码为一个潜帧。</p>
+    <div class="links"><a href="https://github.com/fengyixun666/LingBot-VA-UR5/blob/main/adapter/actions.py">动作适配 ↗</a><a href="https://github.com/fengyixun666/LingBot-VA-UR5/blob/main/docs/training.md">数据格式 ↗</a></div>
+  </div>
+  <div class="chapter-data"><figure><img loading="lazy" src="assets/media/views.jpg" alt="全局和腕部视角"><figcaption>30 维动作接口中仅启用 0、1、2、28 四个通道。</figcaption></figure></div>
+</section>
+<section id="training" class="chapter">
+  <div class="chapter-copy">
+    <h2>后训练</h2>
+    <h3>5B 级共享骨干全参微调</h3>
+    <p>真实轨迹最长达 253 个潜帧。为降低长序列的显存峰值，使用 FSDP2 分片、CPU 卸载和逐微步梯度同步。梯度裁剪需要跨卡计算总范数，卸载后用 Gloo 处理 CPU 通信，GPU 继续用 NCCL。</p><p>每张卡每次处理一条示教，切换卡数时相应调整梯度累积次数。</p>
+    <div class="links"><a href="https://github.com/fengyixun666/LingBot-VA-UR5/blob/main/docs/training.md">训练记录 ↗</a><a href="https://github.com/fengyixun666/LingBot-VA-UR5/blob/main/patches/ur5-adaptation.patch">适配补丁 ↗</a></div>
+  </div>
+  <div class="chapter-data"><div class="metrics"><table><thead><tr><th scope="col">训练步</th><th scope="col">A800</th><th scope="col">累积次数</th><th scope="col">全局批量</th></tr></thead><tbody><tr><td>1–60</td><td>6 张</td><td>4</td><td>24</td></tr><tr><td>61–100</td><td>2 张</td><td>12</td><td>24</td></tr><tr><td>101–220</td><td>6 张</td><td>4</td><td>24</td></tr><tr><td>221–300</td><td>4 张</td><td>6</td><td>24</td></tr></tbody></table></div><p class="hint">四段累计 300 步。切换阶段时加载模型权重和步号，重新初始化优化器与调度器。</p></div>
+</section>
+<section id="step60" class="chapter">
+  <div class="chapter-copy">
+    <h2>早期上机</h2>
+    <h3>第 60 步，预测抓起了红柱，现场却抓空了</h3>
+    <p>30 段联调录像里，第 8 段的预测出现漂移。红柱在预测中随夹爪抬起，实拍中却留在桌面。下一段预测里，红柱又回到了桌面。</p><p>回放 3 条训练和 5 条留出示教，位置误差分别为 91.72 和 68.67 mm，留出组闭爪 F1 为 85.75%。我初步怀疑欠拟合，继续训练并分别跟踪位置误差和闭爪时序。</p>
+    <div class="links"><a href="showcase.html#step60">播放联调录像 ↗</a><a href="https://github.com/fengyixun666/LingBot-VA-UR5/blob/main/docs/async.md">早期诊断 ↗</a></div>
+  </div>
+  <div class="chapter-data"><figure><a href="showcase.html#step60"><img loading="lazy" src="assets/media/step60.jpg" alt="第 8 段的预测和段末实拍"></a><figcaption>上排是预测，下排为段末实拍。完整片中约 6.9 秒。</figcaption></figure></div>
+</section>
+<section id="selection" class="chapter">
+  <div class="chapter-copy">
+    <h2>离线选型</h2>
+    <h3>从 10 个检查点选到 step 260</h3>
+    <p>在相同的 5 条留出示教上，第 220 步位置误差最低，第 260 步闭爪时机更准。与第 300 步相比，第 260 步位置误差低 <strong>5.82 mm</strong>，闭爪 F1 高 <strong>5.03 个百分点</strong>。</p><p>固定第 260 步，动作 CFG 保持 1。视频 CFG 从 5 降到 1，服务器单段预测和 KV 更新从 <strong>1.833 s 降至 1.402 s</strong>。视频和动作去噪再由 5 / 10 步减至 3 / 5 步，用时降至 <strong>0.981 s</strong>。两路都走到去噪终点。</p>
+    <details><summary>回放时，动作历史对位置误差有多大影响？</summary><p>录像沿示教轨迹前进，模型上一段预测的动作却可能把夹爪带到别处。固定第 260 步权重、回放画面和采样配置，只把历史动作换成与画面对应的示教指令，XYZ 逐轴平均绝对误差从 58.39 降至 4.92 mm。这解释了为什么选型还要看真机录像。</p></details>
+    <div class="links"><a href="https://github.com/fengyixun666/LingBot-VA-UR5/blob/main/data/offline.csv">对照全部 18 组结果 ↗</a><a href="https://github.com/fengyixun666/LingBot-VA-UR5/blob/main/docs/engineering.zh-CN.md">回放与诊断 ↗</a></div>
+  </div>
+  <div class="chapter-data"><div class="panel"><div class="choices"><button type="button">选权重</button><button type="button">调视频 CFG</button><button type="button">减少去噪步数</button></div><div aria-live="polite"><div class="row"><div><span></span><strong></strong></div><div class="track"><i></i></div></div><div class="row"><div><span></span><strong></strong></div><div class="track"><i></i></div></div><p id="finding"></p></div></div></div>
+</section>
+<section id="closed-loop" class="chapter">
+  <div class="chapter-copy">
+    <h2>真机闭环</h2>
+    <h3>20 轮放好红柱，13 轮按序完成（65%）</h3>
+    <p>Windows PC 通过 WebSocket 请求 A800 推理。同步闭环中，每段执行后回传双相机实拍，更新 KV 缓存再预测。两端日志共匹配 873 段。</p><p>第 7、15、17 轮重抓绿柱后达到 64 段上限。第 8、9、12 轮分别因控制节拍超时、夹爪超时和状态检查异常停止。14 次黑盒区松爪里，第 10 轮放进去的是黄色星星。</p>
+    <details><summary>第 15 轮重抓，时间花在了哪里？</summary><p>从夹空到再次闭合经过 524 个动作间隔，其中 475 个用在重新张开之前，重新定位只占 49 个。下一步可以用夹爪位置反馈更早识别空抓，给绿柱转运留出时间。</p></details>
+    <div class="links"><a href="report.html">逐轮记录 ↗</a><a href="showcase.html#retry">重抓时间线 ↗</a><a href="showcase.html#prediction">预测与实拍 ↗</a></div>
+  </div>
+  <div class="chapter-data"><figure><a href="showcase.html#trials"><img loading="lazy" src="assets/media/end-states.jpg" alt="实际完成、抓错目标与停在盒口"></a><figcaption>第 1、10、17 轮的终态。点击查看同步组录像。</figcaption></figure></div>
+</section>
+<section id="async" class="chapter">
+  <div class="chapter-copy">
+    <h2>异步推理</h2>
+    <h3>当前段执行时，提前计算下一段</h3>
+    <p>沿用 step 260，结合上一段实拍和当前动作，用前向动力学模型推演这一段结束时的画面。同步组 853 次跨段指令平均相隔 3,236.9 ms，异步组 113 次平均相隔 66.5 ms。</p><p>后续 4 次运行含 1 次短测。3 次完整尝试中，1 次按序完成，另两次因手柄断开和碰盒后停机而中止。</p>
+    <div class="links"><a href="showcase.html#async-fdm">播放 15 fps 实拍 ↗</a><a href="https://github.com/fengyixun666/LingBot-VA-UR5/blob/main/docs/async.md">FDM 离线对照 ↗</a></div>
+  </div>
+  <div class="chapter-data"><figure><a href="showcase.html#async-fdm"><img loading="lazy" src="assets/media/async-fdm.gif" alt="异步完成分拣的双相机录像"></a><figcaption>第 4 次运行，560 个目标，首末指令相隔 37.27 秒。动图已加速。</figcaption></figure></div>
+</section>
+</div></main>
 <footer><a href="https://fengyixun666.github.io/">返回个人主页</a><a href="https://github.com/fengyixun666/LingBot-VA-UR5/blob/main/PROVENANCE.md">实现分工与来源</a><a href="https://fengyixun666.github.io/Fast-WAM-LIBERO/">另一个项目　<b>Fast-WAM-LIBERO ↗</b></a></footer></div>
 <script type="application/json" id="comparisons">[
   {

@@ -54,4 +54,32 @@ footer{padding:28px 0 46px;font-size:14px;color:var(--hint)}
 footer b{color:var(--fg)}
 @media(max-width:900px){.hero,section,.study{grid-template-columns:1fr;gap:28px;padding:36px 0}.hero p{max-width:unset}.strip div{padding-left:7%}.strip span{font-size:13px}.study figure{order:2}.hero h2{font-size:29px}.navlinks{gap:13px}}
 @media(max-width:620px){nav{gap:12px;padding:16px 0}.navlinks{width:100%;justify-content:space-between;font-size:13px}.hero p{font-size:16px}.hero h2{font-size:24px}.strip{grid-template-columns:1fr;gap:12px;padding:20px 0}.strip div{border:0;padding:0;display:flex;align-items:center;gap:12px}.strip b{min-width:107px;font-size:23px}.status{font-size:10px;letter-spacing:.025em;padding:9px 11px}.row>div{font-size:13px}.row strong{font-size:18px}.actions{gap:15px}footer{gap:12px}.hero{padding-top:27px}button{font-size:13px;padding:6px 9px}}
+
+.chapters{display:flex;flex-wrap:wrap;gap:8px 25px;padding-top:20px;font-size:15px;font-weight:600;color:var(--key)}
+.hero{padding-top:38px}
+.chapter{grid-template-columns:minmax(0, .86fr) minmax(0, 1.14fr);gap:6%;padding:56px 0}
+.chapter h2{color:var(--key);font-size:17px;letter-spacing:.05em;margin:0 0 13px}
+.chapter h3{font-size:clamp(23px,2.25vw,32px);line-height:1.36;letter-spacing:-.03em}
+.chapter-data img{display:block;max-width:100%;max-height:365px;margin:auto;border-radius:8px}
+.chapter-data img[src$=".svg"]{max-height:none;width:100%}
+.chapter-data figcaption{justify-content:center;text-align:center}
+.links{display:flex;gap:10px 21px;flex-wrap:wrap;margin-top:20px;font-size:14px;font-weight:600;color:var(--key)}
+.metrics{overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:right}
+td,th{padding:13px 10px;border-bottom:1px solid var(--rule)}
+th{color:white;background:var(--fg);font-size:14px}
+td:first-child,th:first-child{text-align:left}
+.hint{font-size:14px}
+@media(max-width:900px){.chapter{grid-template-columns:minmax(0,1fr);gap:26px;padding:36px 0}.chapters{gap:8px 17px;font-size:14px}.chapter-data img{max-height:325px}.hero{padding-top:26px}}
+@media(max-width:500px){td,th{font-size:14px;padding:10px 5px}.chapter-data figcaption{text-align:left;justify-content:start}.panel{padding:14px}}
+
+.hero h2,.chapter h3{text-wrap:balance}
+@media(max-width:540px){
+  .chapters{display:grid;grid-template-columns:repeat(3,1fr);gap:9px 4px}
+}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.track i{transition:none}}
+.hero h2 span{display:inline-block}
+.chapter details{margin-top:16px;font-size:15px;color:var(--hint)}
+.chapter summary{cursor:pointer;color:var(--key);font-weight:600}
+.chapter details[open] summary{margin-bottom:12px}
+.chapter details td,.chapter details th{padding:7px 10px}

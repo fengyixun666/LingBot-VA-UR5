@@ -10,6 +10,33 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class GalleryTests(unittest.TestCase):
+    def test_project_sections_and_navigation(self):
+        expected = "数据对齐 后训练 早期上机 离线选型 真机闭环 异步推理".split()
+        page = (ROOT / "index.html").read_text(encoding="utf-8")
+        sections = re.findall(r'<section id="([^"]+)"[^>]*>\s*<div[^>]*>\s*<h2>([^<]+)</h2>', page)
+        self.assertEqual([title for _, title in sections], expected)
+        for anchor, title in sections:
+            self.assertIn(f'href="#{anchor}">{title}</a>', page)
+        for file in ("README.md", "README_EN.md"):
+            text = (ROOT / file).read_text(encoding="utf-8")
+            titles = re.findall(r"^## (.+)$", text, re.MULTILINE)
+            self.assertEqual(len(titles), len(expected))
+            if file == "README.md":
+                self.assertEqual(titles, expected)
+            for title in titles:
+                self.assertIn(f"](#{title.lower().replace(' ', '-')})", text)
+
+    def test_video_links_select_existing_chapters(self):
+        page = (ROOT / "showcase.html").read_text(encoding="utf-8")
+        meta, _ = json.JSONDecoder().raw_decode(page.split("const info = ", 1)[1])
+        targets = {clip["file"] for clip in meta["clips"]}
+        for file in ("README.md", "README_EN.md", "index.html"):
+            text = (ROOT / file).read_text(encoding="utf-8")
+            links = re.findall(r'showcase\.html(?:\?lang=en)?#([\w-]+)', text)
+            self.assertFalse(set(links) - targets)
+            if file == "index.html":
+                self.assertEqual(set(links), targets)
+
     def test_all_chapters_have_media_and_ordered_offsets(self):
         page = (ROOT / "showcase.html").read_text(encoding="utf-8")
         meta, _ = json.JSONDecoder().raw_decode(page.split("const info = ", 1)[1])
